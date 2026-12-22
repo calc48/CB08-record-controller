@@ -36,17 +36,14 @@ flowchart LR
     desktop["桌面端<br/>CLI REPL / Web 控制台"]
     localasr["local-asr<br/>SenseVoiceSmall ONNX · CPU"]
     android["Android 原生端<br/>CB08RecordCard v1.3.1"]
-    mini["微信小程序"]
     cloud["云端 API<br/>ASR / LLM"]
 
     card <-->|BLE| desktop
     card -->|"USB 可移动盘 record/"| desktop
     desktop -->|"USB 自动导入 HTTP :18080"| localasr
     card <-->|BLE| android
-    card <-->|BLE| mini
     android -->|"局域网 HTTP（可选）"| localasr
     android -.->|"HTTPS（可选云端 ASR）"| cloud
-    mini -.->|"HTTPS（云端 ASR / LLM）"| cloud
 ```
 
 ### 1.2 功能特性
