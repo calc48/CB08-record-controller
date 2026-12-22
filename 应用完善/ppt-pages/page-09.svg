@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect x="0" y="0" width="960" height="540" fill="#0B1F33"/>
+  <rect x="0" y="0" width="6" height="540" fill="#18B6C9"/>
+  <text x="56" y="64" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">08 / 数据实证</text>
+  <text x="56" y="108" font-family="Microsoft YaHei" font-size="27" font-weight="bold" fill="#FFFFFF">把“做完”变成“可验证”：关键指标一页看清</text>
+  <rect x="56" y="126" width="64" height="3" fill="#F2A03D"/>
+
+  <rect x="56" y="156" width="196" height="112" rx="9" fill="#123A57"/>
+  <text x="76" y="200" font-family="Microsoft YaHei" font-size="30" font-weight="bold" fill="#18B6C9">0.00%</text>
+  <text x="76" y="226" font-family="Microsoft YaHei" font-size="12" fill="#E6EFF6">归一化 CER</text>
+  <text x="76" y="246" font-family="Microsoft YaHei" font-size="10" fill="#6F879C">合成会议基准，数字/标点归一后</text>
+
+  <rect x="272" y="156" width="196" height="112" rx="9" fill="#123A57"/>
+  <text x="292" y="200" font-family="Microsoft YaHei" font-size="30" font-weight="bold" fill="#18B6C9">0.040</text>
+  <text x="292" y="226" font-family="Microsoft YaHei" font-size="12" fill="#E6EFF6">RTF（真机 9.2 s 音频）</text>
+  <text x="292" y="246" font-family="Microsoft YaHei" font-size="10" fill="#6F879C">9.2 s → 0.36 s，CPU 推理</text>
+
+  <rect x="488" y="156" width="196" height="112" rx="9" fill="#123A57"/>
+  <text x="508" y="200" font-family="Microsoft YaHei" font-size="30" font-weight="bold" fill="#18B6C9">7.02 s</text>
+  <text x="508" y="226" font-family="Microsoft YaHei" font-size="12" fill="#E6EFF6">冷启动到就绪</text>
+  <text x="508" y="246" font-family="Microsoft YaHei" font-size="10" fill="#6F879C">/health 返回即模型已加载</text>
+
+  <rect x="704" y="156" width="196" height="112" rx="9" fill="#123A57"/>
+  <text x="724" y="200" font-family="Microsoft YaHei" font-size="30" font-weight="bold" fill="#18B6C9">385 MB</text>
+  <text x="724" y="226" font-family="Microsoft YaHei" font-size="12" fill="#E6EFF6">常驻内存</text>
+  <text x="724" y="246" font-family="Microsoft YaHei" font-size="10" fill="#6F879C">10 次连续转写仅 +1.9 MB</text>
+
+  <rect x="56" y="284" width="196" height="112" rx="9" fill="#123A57"/>
+  <text x="76" y="328" font-family="Microsoft YaHei" font-size="30" font-weight="bold" fill="#F2A03D">730</text>
+  <text x="76" y="354" font-family="Microsoft YaHei" font-size="12" fill="#E6EFF6">安卓离线断言</text>
+  <text x="76" y="374" font-family="Microsoft YaHei" font-size="10" fill="#6F879C">协议 / 边界 / 本轮新增 338</text>
+
+  <rect x="272" y="284" width="196" height="112" rx="9" fill="#123A57"/>
+  <text x="292" y="328" font-family="Microsoft YaHei" font-size="30" font-weight="bold" fill="#F2A03D">105</text>
+  <text x="292" y="354" font-family="Microsoft YaHei" font-size="12" fill="#E6EFF6">桌面单元测试</text>
+  <text x="292" y="374" font-family="Microsoft YaHei" font-size="10" fill="#6F879C">配对 / 录音 / 序列化回归</text>
+
+  <rect x="488" y="284" width="196" height="112" rx="9" fill="#123A57"/>
+  <text x="508" y="328" font-family="Microsoft YaHei" font-size="30" font-weight="bold" fill="#F2A03D">18/18</text>
+  <text x="508" y="354" font-family="Microsoft YaHei" font-size="12" fill="#E6EFF6">USB 假卡端到端</text>
+  <text x="508" y="374" font-family="Microsoft YaHei" font-size="10" fill="#6F879C">发现→校验→删卡→转写→txt</text>
+
+  <rect x="704" y="284" width="196" height="112" rx="9" fill="#123A57"/>
+  <text x="724" y="328" font-family="Microsoft YaHei" font-size="30" font-weight="bold" fill="#F2A03D">158 KB</text>
+  <text x="724" y="354" font-family="Microsoft YaHei" font-size="12" fill="#E6EFF6">安卓 APK 体积</text>
+  <text x="724" y="374" font-family="Microsoft YaHei" font-size="10" fill="#6F879C">v2 + v3 签名，无重型框架</text>
+
+  <text x="56" y="452" font-family="Microsoft YaHei" font-size="14" fill="#C6D6E4">测试口径：离线断言 → 模拟器端到端 → 真机端到端，三层证据链；每一条都能按文档复现。</text>
+  <text x="56" y="486" font-family="Microsoft YaHei" font-size="12" fill="#6F879C">指标来源：《任务2-2_本地模型自检记录》《任务3_v1.3版本迭代修复与验收报告》及 field-test 原始记录</text>
+  <text x="56" y="524" font-family="Microsoft YaHei" font-size="11" fill="#6F879C">CB08 录音卡应用开发成果汇报 · 2026-11-26</text>
+  <text x="900" y="524" font-family="Microsoft YaHei" font-size="11" fill="#6F879C">09</text>
+</svg>

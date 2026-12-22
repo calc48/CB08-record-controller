@@ -1,0 +1,22 @@
+# local-asr 依赖（Python 3.11，Windows 实测版本）
+# 安装：pip install -r requirements.txt
+# 说明：funasr-onnx 负责 SenseVoiceSmall / FSMN-VAD 的 ONNX 推理，onnxruntime 走 CPU；
+#       不需要 torch，不需要 CUDA（RTX 显卡在本方案里不参与推理）。
+
+funasr-onnx==0.4.3
+onnxruntime==1.31.0
+fastapi==0.143.0
+uvicorn==0.54.0
+# FastAPI 解析 multipart/form-data 必需。若目标环境不准装到这个 venv，
+# 可 `pip install --target ./vendor python-multipart`，server.py 会自动加载 vendor/。
+python-multipart==0.0.33
+numpy>=1.24,<2
+soundfile==0.14.0
+librosa==0.11.0
+pydub==0.25.1
+# 以下为 funasr-onnx 的前端/分词依赖（通常随 funasr-onnx 自动装上）
+sentencepiece==0.2.2
+kaldi-native-fbank==1.22.3
+pyyaml>=6.0
+scipy>=1.10
+jieba>=0.42

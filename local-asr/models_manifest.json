@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "generated_at": "2026-11-13T19:09:47+0800",
+  "cache_dir": "D:\\project\\dsh\\local-asr\\models",
+  "models": {
+    "sensevoice": {
+      "label": "SenseVoiceSmall 量化 ONNX（多语种 ASR）",
+      "repo": "danieldong/sensevoice-small-onnx-quant",
+      "dir": "D:\\project\\dsh\\local-asr\\models\\danieldong\\sensevoice-small-onnx-quant",
+      "total_bytes": 241549620,
+      "files": [
+        {
+          "name": "model_quant.onnx",
+          "path": "D:\\project\\dsh\\local-asr\\models\\danieldong\\sensevoice-small-onnx-quant\\model_quant.onnx",
+          "bytes": 241159221,
+          "sha256": "e48d5da4a3cac65c09de6e926bea9ccc0e8c732a0d0dab84681bac5efba65d4e",
+          "download_sec": 15.57,
+          "url": "https://www.modelscope.cn/api/v1/models/danieldong/sensevoice-small-onnx-quant/resolve/master/model_quant.onnx"
+        },
+        {
+          "name": "config.yaml",
+          "path": "D:\\project\\dsh\\local-asr\\models\\danieldong\\sensevoice-small-onnx-quant\\config.yaml",
+          "bytes": 1855,
+          "sha256": "f71e239ba36705564b5bf2d2ffd07eece07b8e3f2bbf6d2c99d8df856339ac19",
+          "download_sec": 0.46,
+          "url": "https://www.modelscope.cn/api/v1/models/danieldong/sensevoice-small-onnx-quant/resolve/master/config.yaml"
+        },
+        {
+          "name": "am.mvn",
+          "path": "D:\\project\\dsh\\local-asr\\models\\danieldong\\sensevoice-small-onnx-quant\\am.mvn",
+          "bytes": 11203,
+          "sha256": "29b3c740a2c0cfc6b308126d31d7f265fa2be74f3bb095cd2f143ea970896ae5",
+          "download_sec": 0.41,
+          "url": "https://www.modelscope.cn/api/v1/models/danieldong/sensevoice-small-onnx-quant/resolve/master/am.mvn"
+        },
+        {
+          "name": "chn_jpn_yue_eng_ko_spectok.bpe.model",
+          "path": "D:\\project\\dsh\\local-asr\\models\\danieldong\\sensevoice-small-onnx-quant\\chn_jpn_yue_eng_ko_spectok.bpe.model",
+          "bytes": 377341,
+          "sha256": "aa87f86064c3730d799ddf7af3c04659151102cba548bce325cf06ba4da4e6a8",
+          "download_sec": 0.39,
+          "url": "https://www.modelscope.cn/api/v1/models/danieldong/sensevoice-small-onnx-quant/resolve/master/chn_jpn_yue_eng_ko_spectok.bpe.model"
+        }
+      ]
+    },
+    "vad": {
+      "label": "FSMN-VAD 量化 ONNX（语音端点检测）",
+      "repo": "iic/speech_fsmn_vad_zh-cn-16k-common-onnx",
+      "dir": "D:\\project\\dsh\\local-asr\\models\\iic\\speech_fsmn_vad_zh-cn-16k-common-onnx",
+      "total_bytes": 515999,
+      "files": [
+        {
+          "name": "model_quant.onnx",
+          "path": "D:\\project\\dsh\\local-asr\\models\\iic\\speech_fsmn_vad_zh-cn-16k-common-onnx\\model_quant.onnx",
+          "bytes": 506744,
+          "sha256": "5289eb2aa3c9af2d7a4284bcfa7c3ceb81d360814ed4203239b6c5d0569da8a1",
+          "download_sec": 0.35,
+          "url": "https://www.modelscope.cn/api/v1/models/iic/speech_fsmn_vad_zh-cn-16k-common-onnx/resolve/master/model_quant.onnx"
+        },
+        {
+          "name": "config.yaml",
+          "path": "D:\\project\\dsh\\local-asr\\models\\iic\\speech_fsmn_vad_zh-cn-16k-common-onnx\\config.yaml",
+          "bytes": 1215,
+          "sha256": "2ef334f2d7776edd86ed696296774f87550206c256bfabc597872ad861831589",
+          "download_sec": 0.35,
+          "url": "https://www.modelscope.cn/api/v1/models/iic/speech_fsmn_vad_zh-cn-16k-common-onnx/resolve/master/config.yaml"
+        },
+        {
+          "name": "am.mvn",
+          "path": "D:\\project\\dsh\\local-asr\\models\\iic\\speech_fsmn_vad_zh-cn-16k-common-onnx\\am.mvn",
+          "bytes": 8040,
+          "sha256": "6820fef9687708c4fc3fab2530179c8fcea6262daa25514380056cd8f6eb1754",
+          "download_sec": 0.33,
+          "url": "https://www.modelscope.cn/api/v1/models/iic/speech_fsmn_vad_zh-cn-16k-common-onnx/resolve/master/am.mvn"
+        }
+      ]
+    }
+  },
+  "total_bytes": 242065619
+}

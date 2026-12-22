@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect x="0" y="0" width="960" height="540" fill="#0B1F33"/>
+  <rect x="0" y="0" width="6" height="540" fill="#18B6C9"/>
+  <circle cx="820" cy="120" r="210" fill="#14507A" opacity="0.28"/>
+  <circle cx="880" cy="420" r="170" fill="#14507A" opacity="0.20"/>
+  <g opacity="0.85">
+    <rect x="642" y="256" width="8" height="28" rx="4" fill="#18B6C9"/>
+    <rect x="662" y="240" width="8" height="60" rx="4" fill="#18B6C9"/>
+    <rect x="682" y="214" width="8" height="112" rx="4" fill="#18B6C9"/>
+    <rect x="702" y="186" width="8" height="168" rx="4" fill="#18B6C9"/>
+    <rect x="722" y="228" width="8" height="84" rx="4" fill="#18B6C9"/>
+    <rect x="742" y="158" width="8" height="224" rx="4" fill="#F2A03D"/>
+    <rect x="762" y="198" width="8" height="144" rx="4" fill="#18B6C9"/>
+    <rect x="782" y="232" width="8" height="76" rx="4" fill="#18B6C9"/>
+    <rect x="802" y="206" width="8" height="128" rx="4" fill="#18B6C9"/>
+    <rect x="822" y="246" width="8" height="48" rx="4" fill="#18B6C9"/>
+    <rect x="842" y="222" width="8" height="96" rx="4" fill="#18B6C9"/>
+    <rect x="862" y="254" width="8" height="32" rx="4" fill="#18B6C9"/>
+  </g>
+  <text x="64" y="112" font-family="Microsoft YaHei" font-size="15" fill="#18B6C9">开发成果汇报 · 2026-11-26</text>
+  <rect x="64" y="132" width="120" height="3" fill="#18B6C9"/>
+  <text x="64" y="230" font-family="Microsoft YaHei" font-size="46" font-weight="bold" fill="#FFFFFF">断网可用 · 数据不出端</text>
+  <text x="64" y="292" font-family="Microsoft YaHei" font-size="20" fill="#C6D6E4">CB08 录音卡双端应用开发成果汇报</text>
+  <text x="64" y="326" font-family="Microsoft YaHei" font-size="17" fill="#8FA6BA">桌面端　·　安卓端　·　本地语音转文字服务</text>
+  <rect x="64" y="372" width="660" height="1" fill="#2E4A64"/>
+  <text x="64" y="414" font-family="Microsoft YaHei" font-size="16" fill="#AFC3D4">汇报时长 8 分钟　|　12 页　|　数据来自真机、模拟器与离线回归</text>
+  <text x="64" y="486" font-family="Microsoft YaHei" font-size="14" fill="#6F879C">v1.1.2 → v1.3.1　·　桌面端 105 单测　·　安卓端 730 断言　·　本地 ASR CER 0.00%</text>
+</svg>

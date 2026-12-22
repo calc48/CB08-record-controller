@@ -1,0 +1,5 @@
+# 代码按 bleak 0.22.x 的 API 编写（BleakClient.get_services 等），
+# 3.x 有破坏性变更会导致连接/通知失败，故必须限制上限。
+bleak>=0.22,<0.23
+# Windows 原生配对（WinRT）：ble.py _pair_via_winrt 依赖，缺失会导致连接失败
+winsdk>=1.0.0b10 ; sys_platform == "win32"

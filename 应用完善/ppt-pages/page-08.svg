@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect x="0" y="0" width="960" height="540" fill="#F2F5F8"/>
+  <rect x="0" y="0" width="6" height="540" fill="#18B6C9"/>
+  <text x="56" y="64" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">07 / 亮点四</text>
+  <text x="56" y="108" font-family="Microsoft YaHei" font-size="27" font-weight="bold" fill="#0B1F33">不丢数据、可追溯、不重复花钱：三道防线全在端上</text>
+  <rect x="56" y="126" width="64" height="3" fill="#F2A03D"/>
+
+  <rect x="56" y="156" width="848" height="92" rx="9" fill="#FFFFFF"/>
+  <rect x="56" y="156" width="8" height="92" rx="4" fill="#18B6C9"/>
+  <text x="84" y="186" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">防线一 · 下载前</text>
+  <text x="84" y="212" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#0B1F33">WAV 头 + 体积校验，Opus 按 40 B/包估算时长</text>
+  <text x="84" y="234" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">比值 &lt; 95% 判为截断：丢弃并提示重试，绝不保存半截文件</text>
+  <text x="780" y="206" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#14507A">不产生坏文件</text>
+
+  <rect x="56" y="262" width="848" height="92" rx="9" fill="#FFFFFF"/>
+  <rect x="56" y="262" width="8" height="92" rx="4" fill="#F2A03D"/>
+  <text x="84" y="292" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#F2A03D">防线二 · 转写前</text>
+  <text x="84" y="318" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#0B1F33">人声门禁（20 ms 帧 RMS）+ sha256 去重</text>
+  <text x="84" y="340" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">静音或 &lt;1 s 先确认；重复转写前提示上次时间与状态</text>
+  <text x="780" y="312" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#14507A">不白等、不重复</text>
+
+  <rect x="56" y="368" width="848" height="92" rx="9" fill="#FFFFFF"/>
+  <rect x="56" y="368" width="8" height="92" rx="4" fill="#14507A"/>
+  <text x="84" y="398" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#14507A">防线三 · 转写后</text>
+  <text x="84" y="424" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#0B1F33">同名 .txt + .json：sha256 / 模型 / 引擎 / 耗时 / 字数 / 语言</text>
+  <text x="84" y="446" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">结果本身带“来历”，可回查、可复现、可审计</text>
+  <text x="780" y="418" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#14507A">结论可追溯</text>
+
+  <rect x="56" y="478" width="848" height="30" rx="6" fill="#0B1F33"/>
+  <text x="76" y="498" font-family="Microsoft YaHei" font-size="12" fill="#C6D6E4">证据链：.meta.json 记录 sha256 / 时长 / 模型 / 耗时 / 状态 / no_speech —— 与录音同目录、同 basename</text>
+  <text x="56" y="528" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">CB08 录音卡应用开发成果汇报 · 2026-11-26</text>
+  <text x="900" y="528" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">08</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect x="0" y="0" width="960" height="540" fill="#F2F5F8"/>
+  <rect x="0" y="0" width="6" height="540" fill="#18B6C9"/>
+  <text x="56" y="64" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">02 / 竞品结论</text>
+  <text x="56" y="108" font-family="Microsoft YaHei" font-size="27" font-weight="bold" fill="#0B1F33">三种能力都有人做到，但没有一个作品把它们合起来</text>
+  <rect x="56" y="126" width="64" height="3" fill="#F2A03D"/>
+
+  <rect x="56" y="158" width="272" height="246" rx="10" fill="#FFFFFF"/>
+  <rect x="56" y="158" width="272" height="6" rx="3" fill="#18B6C9"/>
+  <text x="80" y="196" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">能力一 · 全本地</text>
+  <text x="80" y="228" font-family="Microsoft YaHei" font-size="22" font-weight="bold" fill="#0B1F33">kardo</text>
+  <text x="80" y="252" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">iOS / macOS 端上 VAD + ASR</text>
+  <text x="80" y="274" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">零云依赖，说话人声纹跨录音</text>
+  <text x="80" y="302" font-family="Microsoft YaHei" font-size="12" fill="#C0563F">短板：无 LICENSE，不能复制代码</text>
+  <text x="80" y="324" font-family="Microsoft YaHei" font-size="12" fill="#C0563F">且只覆盖 Apple 平台</text>
+  <text x="80" y="370" font-family="Microsoft YaHei" font-size="12" fill="#8FA0B0">不能作为 Android 交付基础</text>
+
+  <rect x="344" y="158" width="272" height="246" rx="10" fill="#FFFFFF"/>
+  <rect x="344" y="158" width="272" height="6" rx="3" fill="#F2A03D"/>
+  <text x="368" y="196" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#F2A03D">能力二 · 可追溯</text>
+  <text x="368" y="228" font-family="Microsoft YaHei" font-size="22" font-weight="bold" fill="#0B1F33">EchoTrail</text>
+  <text x="368" y="252" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">Web 记忆库，结论可回到原文证据</text>
+  <text x="368" y="274" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">纪要 / 观点 / 立场 / 待办</text>
+  <text x="368" y="302" font-family="Microsoft YaHei" font-size="12" fill="#C0563F">短板：仅为 Web，且站点 403</text>
+  <text x="368" y="324" font-family="Microsoft YaHei" font-size="12" fill="#C0563F">本次无法复核实现</text>
+  <text x="368" y="370" font-family="Microsoft YaHei" font-size="12" fill="#8FA0B0">能力不可直接继承到端侧</text>
+
+  <rect x="632" y="158" width="272" height="246" rx="10" fill="#FFFFFF"/>
+  <rect x="632" y="158" width="272" height="6" rx="3" fill="#14507A"/>
+  <text x="656" y="196" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#14507A">能力三 · 移动原生</text>
+  <text x="656" y="228" font-family="Microsoft YaHei" font-size="22" font-weight="bold" fill="#0B1F33">CB08 旧版 v1.1.2</text>
+  <text x="656" y="252" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">Android 原生 BLE，四 Tab 控制</text>
+  <text x="656" y="274" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">协议实现完整</text>
+  <text x="656" y="302" font-family="Microsoft YaHei" font-size="12" fill="#C0563F">短板：转写必须联网，仅纯文本</text>
+  <text x="656" y="324" font-family="Microsoft YaHei" font-size="12" fill="#C0563F">无去重、无完整性校验</text>
+  <text x="656" y="370" font-family="Microsoft YaHei" font-size="12" fill="#8FA0B0">离“可发布”还差一轮加固</text>
+
+  <rect x="56" y="426" width="848" height="62" rx="8" fill="#0B1F33"/>
+  <text x="80" y="453" font-family="Microsoft YaHei" font-size="17" font-weight="bold" fill="#FFFFFF">缺口：全本地 + 可追溯 + Android 原生，社区与市面均为 0 个</text>
+  <text x="80" y="474" font-family="Microsoft YaHei" font-size="12" fill="#8FA6BA">7 个他人作品：4 个 Python 后端 / 3 个无 LICENSE / Android 原生客户端 0 个</text>
+  <text x="740" y="474" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">= 我方位置</text>
+
+  <text x="56" y="524" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">CB08 录音卡应用开发成果汇报 · 2026-11-26</text>
+  <text x="900" y="524" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">03</text>
+</svg>

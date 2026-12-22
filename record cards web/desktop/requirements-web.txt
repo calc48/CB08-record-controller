@@ -1,0 +1,8 @@
+# Web 界面（python main.py --web）可选依赖，核心 CLI 功能不依赖本文件
+#   pip install -r requirements-web.txt
+fastapi>=0.110
+uvicorn>=0.29
+
+# WebSocket 推送（/ws 端点实时进度/按键事件）必需；缺失会导致
+# "No supported WebSocket library detected" 并让前端每 2s 重连刷屏
+websockets>=12

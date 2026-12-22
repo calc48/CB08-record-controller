@@ -1,0 +1,14 @@
+# 语音转写（本地离线 ONNX ASR）依赖
+#   pip install -r requirements-asr.txt
+# 另外运行期还需要系统内的 ffmpeg / ffprobe（pydub 解码 opus/mp3 用）；
+# 本项目默认 ffmpeg 位于 D:\ffmpeg\bin，已加入 PATH。
+funasr-onnx>=0.4.0
+onnxruntime
+librosa
+sentencepiece
+kaldi-native-fbank
+soundfile
+PyYAML
+scipy
+jieba
+pydub

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect x="0" y="0" width="960" height="540" fill="#0B1F33"/>
+  <rect x="0" y="0" width="6" height="540" fill="#18B6C9"/>
+  <text x="56" y="64" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">06 / 亮点三</text>
+  <text x="56" y="108" font-family="Microsoft YaHei" font-size="27" font-weight="bold" fill="#FFFFFF">发布级安卓工程：从“能跑”到“可交付”</text>
+  <rect x="56" y="126" width="64" height="3" fill="#F2A03D"/>
+
+  <rect x="56" y="152" width="286" height="300" rx="10" fill="#14507A"/>
+  <text x="80" y="200" font-family="Microsoft YaHei" font-size="13" fill="#7FD4DE">当前版本</text>
+  <text x="80" y="248" font-family="Microsoft YaHei" font-size="46" font-weight="bold" fill="#FFFFFF">v1.3.1</text>
+  <text x="80" y="278" font-family="Microsoft YaHei" font-size="13" fill="#C6D6E4">versionCode 8</text>
+  <rect x="80" y="298" width="238" height="1" fill="#2E6A96"/>
+  <text x="80" y="324" font-family="Microsoft YaHei" font-size="13" fill="#C6D6E4">APK 158,142 B（154 KB 级）</text>
+  <text x="80" y="348" font-family="Microsoft YaHei" font-size="13" fill="#C6D6E4">v2 + v3 签名通过</text>
+  <text x="80" y="372" font-family="Microsoft YaHei" font-size="13" fill="#C6D6E4">Android 8.0+ · targetSdk 34</text>
+  <text x="80" y="396" font-family="Microsoft YaHei" font-size="13" fill="#C6D6E4">原生 Java，无重型框架</text>
+  <text x="80" y="428" font-family="Microsoft YaHei" font-size="12" fill="#F2A03D">v1.1.2 → v1.3.1：四轮真机迭代</text>
+
+  <rect x="374" y="152" width="248" height="92" rx="9" fill="#123A57"/>
+  <text x="394" y="182" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#FFFFFF">一键体检 8 项</text>
+  <text x="394" y="204" font-family="Microsoft YaHei" font-size="11" fill="#C6D6E4">权限/蓝牙/存储/服务/录音卡</text>
+  <text x="394" y="224" font-family="Microsoft YaHei" font-size="11" fill="#7FD4DE">真机 8/8 全绿，可复制报告</text>
+
+  <rect x="642" y="152" width="248" height="92" rx="9" fill="#123A57"/>
+  <text x="662" y="182" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#FFFFFF">前台服务任务隔离</text>
+  <text x="662" y="204" font-family="Microsoft YaHei" font-size="11" fill="#C6D6E4">下载 / 转写互不覆盖通知</text>
+  <text x="662" y="224" font-family="Microsoft YaHei" font-size="11" fill="#7FD4DE">锁屏、切后台不中断</text>
+
+  <rect x="374" y="256" width="248" height="92" rx="9" fill="#123A57"/>
+  <text x="394" y="286" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#FFFFFF">人声门禁 + 去重</text>
+  <text x="394" y="308" font-family="Microsoft YaHei" font-size="11" fill="#C6D6E4">20 ms 帧 RMS / sha256 幂等</text>
+  <text x="394" y="328" font-family="Microsoft YaHei" font-size="11" fill="#7FD4DE">不白等、不重复花钱</text>
+
+  <rect x="642" y="256" width="248" height="92" rx="9" fill="#123A57"/>
+  <text x="662" y="286" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#FFFFFF">三件套保存</text>
+  <text x="662" y="308" font-family="Microsoft YaHei" font-size="11" fill="#C6D6E4">txt + json（模型/耗时/字数）</text>
+  <text x="662" y="328" font-family="Microsoft YaHei" font-size="11" fill="#7FD4DE">重装后可找回历史录音</text>
+
+  <rect x="374" y="360" width="248" height="92" rx="9" fill="#123A57"/>
+  <text x="394" y="390" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#FFFFFF">崩溃兜底</text>
+  <text x="394" y="412" font-family="Microsoft YaHei" font-size="11" fill="#C6D6E4">独立进程错误页 + 日志留存</text>
+  <text x="394" y="432" font-family="Microsoft YaHei" font-size="11" fill="#7FD4DE">全程 0 崩溃 0 ANR</text>
+
+  <rect x="642" y="360" width="248" height="92" rx="9" fill="#123A57"/>
+  <text x="662" y="390" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#FFFFFF">权限分层</text>
+  <text x="662" y="412" font-family="Microsoft YaHei" font-size="11" fill="#C6D6E4">通知可选、拒绝可恢复</text>
+  <text x="662" y="432" font-family="Microsoft YaHei" font-size="11" fill="#7FD4DE">不因拒绝而阻断主流程</text>
+
+  <rect x="56" y="470" width="834" height="38" rx="6" fill="#0F3550"/>
+  <text x="76" y="494" font-family="Microsoft YaHei" font-size="13" fill="#C6D6E4">730 项离线断言全绿　·　模拟器 15 PASS　·　真机 12 PASS / 0 FAIL　·　4 个 P1 缺陷全部修复</text>
+  <text x="56" y="528" font-family="Microsoft YaHei" font-size="11" fill="#6F879C">CB08 录音卡应用开发成果汇报 · 2026-11-26</text>
+  <text x="900" y="528" font-family="Microsoft YaHei" font-size="11" fill="#6F879C">07</text>
+</svg>

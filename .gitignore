@@ -1,0 +1,175 @@
+# ============================================================
+# 录音卡项目（GitHub 上传）忽略规则
+#
+# 保留：应用源码、README / 使用说明、依赖清单、构建脚本、
+#       前端运行所需的静态库，以及 local-asr 的小型测试夹具。
+# 排除：本机环境、缓存、构建/测试产物、模型权重、安装包、
+#       密钥、录音转写数据、真机验收材料和逆向分析中间产物。
+# ============================================================
+
+# ---------- Python：本地环境、字节码和测试缓存 ----------
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+*.egg
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.ipynb_checkpoints/
+
+# pip 在项目根目录留下的安装/下载临时目录和 wheel
+/pip-*/
+*.whl
+
+# ---------- 通用缓存、临时目录、IDE 和系统文件 ----------
+/.cache/
+/.tmp/
+.cache/
+tmp*/
+.workbuddy/
+.rea-tools/
+.work/
+.idea/
+.vscode/
+*.iml
+.project
+.classpath
+.settings/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*~
+
+# ---------- 日志、临时文件和备份 ----------
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+/_backup_*/
+/_fakecard/
+
+# ---------- 环境变量、密钥、证书和 Android 签名 ----------
+.env
+.env.*
+!.env.example
+!.env.sample
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+keystore/
+keystore.properties
+signing.properties
+.android/
+.ssh/
+id_rsa*
+id_ed25519*
+
+# ---------- 构建产物、安装包、压缩归档 ----------
+build/
+dist/
+coverage/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.idsig
+*.unaligned
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+
+# Android 本地配置与缓存
+.gradle/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# 微信开发者工具私人配置与前端依赖
+node_modules/
+miniprogram_npm/
+project.private.config.json
+
+# ---------- 大模型权重与本地安装的依赖 ----------
+# 模型可按 local-asr/README.md 重新下载；models_manifest.json 保留
+/local-asr/models/
+/local-asr/vendor/
+*.onnx
+*.model
+*.mvn
+*.bpe.model
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.gguf
+*.tflite
+*.bin
+tokens.json
+
+# ---------- 录音、转写与真机测试数据 ----------
+# 应用运行后保存的个人录音和转写结果
+downloads/
+*.wav
+*.opus
+*.ogg
+*.mp3
+*.m4a
+*.flac
+*.pcm
+*.aac
+*.webm
+*.transcript.json
+
+# local-asr 自检依赖的小型合成音频属于源码测试夹具，需要保留
+!/local-asr/fixtures/*.wav
+
+# 真实设备验收与调研中的截图、录音、界面导出等原始证据
+/_verification/
+/research/fixtures/
+/research/wechat-ime/evidence/
+/research/wechat-ime/shots/
+/record cards apk/field-test*/
+
+# ---------- 逆向分析、测试报告生成和本机中间产物 ----------
+# APK：反编译结果、第三方工具、原始验收/质量报告和构建输出
+/record cards apk/analysis/
+/record cards apk/.rea-tools/
+/record cards apk/.workbuddy/
+/record cards apk/quality/
+/record cards apk/report-build/
+/record cards apk/报告/
+/record cards apk/逆向分析/
+/record cards apk/output/
+/record cards apk/CB08RecordCard/output/
+/record cards apk/edge-test-results.txt
+
+# 调研：第三方 APK、REA 缓存/大型导出、第三方仓库源码镜像、
+# 写死本机路径的索引文件和下载得到的原始仓库归档
+/research/rea/.jadx-cache/
+/research/rea/.jadx-config/
+/research/rea/apk/
+/research/rea/evidence/
+/research/rea/APK_PATH.txt
+/research/community/_raw/src/

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <defs>
+    <marker id="arw2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto-start-reverse">
+      <path d="M0,0 L8,3 L0,6 z" fill="#18B6C9"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="540" fill="#F2F5F8"/>
+  <rect x="0" y="0" width="6" height="540" fill="#18B6C9"/>
+  <text x="56" y="64" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">04 / 亮点一</text>
+  <text x="56" y="108" font-family="Microsoft YaHei" font-size="27" font-weight="bold" fill="#0B1F33">断网也能交付：录音 → 转写 → 同名文本，全在本机完成</text>
+  <rect x="56" y="126" width="64" height="3" fill="#F2A03D"/>
+
+  <rect x="56" y="170" width="152" height="112" rx="9" fill="#FFFFFF"/>
+  <text x="72" y="196" font-family="Microsoft YaHei" font-size="12" font-weight="bold" fill="#18B6C9">① 采集</text>
+  <text x="72" y="224" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0B1F33">BLE / 磁吸 USB</text>
+  <text x="72" y="246" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">WAV 与裸 Opus</text>
+  <text x="72" y="266" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">断点续传 / 分段下载</text>
+
+  <rect x="230" y="170" width="152" height="112" rx="9" fill="#FFFFFF"/>
+  <text x="246" y="196" font-family="Microsoft YaHei" font-size="12" font-weight="bold" fill="#18B6C9">② 校验</text>
+  <text x="246" y="224" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0B1F33">头 + 长度 + 探针</text>
+  <text x="246" y="246" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">WAV 校验 RIFF</text>
+  <text x="246" y="266" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">Opus 40B/包估算</text>
+
+  <rect x="404" y="170" width="152" height="112" rx="9" fill="#14507A"/>
+  <text x="420" y="196" font-family="Microsoft YaHei" font-size="12" font-weight="bold" fill="#7FD4DE">③ 本地转写</text>
+  <text x="420" y="224" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#FFFFFF">SenseVoice</text>
+  <text x="420" y="246" font-family="Microsoft YaHei" font-size="11" fill="#C6D6E4">CPU · 无 GPU 依赖</text>
+  <text x="420" y="266" font-family="Microsoft YaHei" font-size="11" fill="#C6D6E4">VAD 切段 · 0.5s 内出字</text>
+
+  <rect x="578" y="170" width="152" height="112" rx="9" fill="#FFFFFF"/>
+  <text x="594" y="196" font-family="Microsoft YaHei" font-size="12" font-weight="bold" fill="#18B6C9">④ 产物</text>
+  <text x="594" y="224" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0B1F33">同名 txt + json</text>
+  <text x="594" y="246" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">sha256 / 模型 / 耗时</text>
+  <text x="594" y="266" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">可回查、可复现</text>
+
+  <rect x="752" y="170" width="152" height="112" rx="9" fill="#FFFFFF"/>
+  <text x="768" y="196" font-family="Microsoft YaHei" font-size="12" font-weight="bold" fill="#18B6C9">⑤ 归档</text>
+  <text x="768" y="224" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0B1F33">按日期目录</text>
+  <text x="768" y="246" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">downloads/YYYYMMDD</text>
+  <text x="768" y="266" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">音频 + 文本同名</text>
+
+  <line x1="210" y1="226" x2="226" y2="226" stroke="#18B6C9" stroke-width="2" marker-end="url(#arw2)"/>
+  <line x1="384" y1="226" x2="400" y2="226" stroke="#18B6C9" stroke-width="2" marker-end="url(#arw2)"/>
+  <line x1="558" y1="226" x2="574" y2="226" stroke="#18B6C9" stroke-width="2" marker-end="url(#arw2)"/>
+  <line x1="732" y1="226" x2="748" y2="226" stroke="#18B6C9" stroke-width="2" marker-end="url(#arw2)"/>
+
+  <rect x="56" y="308" width="256" height="96" rx="9" fill="#FFFFFF"/>
+  <text x="76" y="340" font-family="Microsoft YaHei" font-size="24" font-weight="bold" fill="#14507A">0.037–0.058</text>
+  <text x="76" y="366" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">RTF：13.4s → 0.506s，69.2s → 4.04s</text>
+  <text x="76" y="386" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">远快于实时，CPU 即可</text>
+
+  <rect x="328" y="308" width="256" height="96" rx="9" fill="#FFFFFF"/>
+  <text x="348" y="340" font-family="Microsoft YaHei" font-size="24" font-weight="bold" fill="#14507A">7.02 s</text>
+  <text x="348" y="366" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">冷启动到 /health 就绪</text>
+  <text x="348" y="386" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">端口能响应即模型已加载</text>
+
+  <rect x="600" y="308" width="304" height="96" rx="9" fill="#FFFFFF"/>
+  <text x="620" y="340" font-family="Microsoft YaHei" font-size="24" font-weight="bold" fill="#14507A">385 MB</text>
+  <text x="620" y="366" font-family="Microsoft YaHei" font-size="12" fill="#5B6B7B">常驻内存 · 连续 10 次转写仅 +1.9 MB</text>
+  <text x="620" y="386" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">无泄漏趋势，可与桌面端共存</text>
+
+  <rect x="56" y="428" width="848" height="58" rx="8" fill="#0B1F33"/>
+  <text x="80" y="454" font-family="Microsoft YaHei" font-size="15" font-weight="bold" fill="#FFFFFF">验收锚点：断开电脑网络后重复全流程，结果一致 —— 任务2-1 R2 通过</text>
+  <text x="80" y="474" font-family="Microsoft YaHei" font-size="11" fill="#8FA6BA">模型 230.9 MB 随本机分发，首次加载后完全离线；音频与文本不出设备</text>
+
+  <text x="56" y="524" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">CB08 录音卡应用开发成果汇报 · 2026-11-26</text>
+  <text x="900" y="524" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">05</text>
+</svg>

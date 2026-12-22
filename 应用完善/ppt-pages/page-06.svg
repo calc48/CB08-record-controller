@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <defs>
+    <marker id="arw3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto-start-reverse">
+      <path d="M0,0 L8,3 L0,6 z" fill="#18B6C9"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="540" fill="#F2F5F8"/>
+  <rect x="0" y="0" width="6" height="540" fill="#18B6C9"/>
+  <text x="56" y="64" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">05 / 亮点二</text>
+  <text x="56" y="108" font-family="Microsoft YaHei" font-size="27" font-weight="bold" fill="#0B1F33">插卡即收件：零点击完成 发现 → 校验 → 删卡 → 转写 → 同名 txt</text>
+  <rect x="56" y="126" width="64" height="3" fill="#F2A03D"/>
+
+  <rect x="56" y="152" width="270" height="92" rx="9" fill="#FFFFFF"/>
+  <text x="76" y="180" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">① 发现</text>
+  <text x="76" y="204" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0B1F33">可移动盘插入即检测</text>
+  <text x="76" y="226" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">识别 record/ 目录与录音卡特征</text>
+
+  <rect x="345" y="152" width="270" height="92" rx="9" fill="#FFFFFF"/>
+  <text x="365" y="180" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">② 分组枚举</text>
+  <text x="365" y="204" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0B1F33">同名 wav + opus 视为一条</text>
+  <text x="365" y="226" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">按 basename 归并，避免重复导入</text>
+
+  <rect x="634" y="152" width="270" height="92" rx="9" fill="#FFFFFF"/>
+  <text x="654" y="180" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">③ 复制 + 校验</text>
+  <text x="654" y="204" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0B1F33">大小 + SHA-256 双校验</text>
+  <text x="654" y="226" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">校验通过才允许下一步删卡</text>
+
+  <rect x="56" y="268" width="270" height="92" rx="9" fill="#FFFFFF"/>
+  <text x="76" y="296" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">④ 删卡</text>
+  <text x="76" y="320" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0B1F33">删前再次核对哈希</text>
+  <text x="76" y="342" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">可关闭 / 安全模式永不删卡</text>
+
+  <rect x="345" y="268" width="270" height="92" rx="9" fill="#14507A"/>
+  <text x="365" y="296" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#7FD4DE">⑤ 本地转写</text>
+  <text x="365" y="320" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#FFFFFF">调本地 ASR 服务</text>
+  <text x="365" y="342" font-family="Microsoft YaHei" font-size="11" fill="#C6D6E4">不可用则 pending 重试</text>
+
+  <rect x="634" y="268" width="270" height="92" rx="9" fill="#FFFFFF"/>
+  <text x="654" y="296" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">⑥ 交付</text>
+  <text x="654" y="320" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0B1F33">同名 .txt + .meta.json</text>
+  <text x="654" y="342" font-family="Microsoft YaHei" font-size="11" fill="#5B6B7B">按日期归档，直接可读可用</text>
+
+  <line x1="326" y1="198" x2="341" y2="198" stroke="#18B6C9" stroke-width="2" marker-end="url(#arw3)"/>
+  <line x1="615" y1="198" x2="630" y2="198" stroke="#18B6C9" stroke-width="2" marker-end="url(#arw3)"/>
+  <line x1="769" y1="244" x2="769" y2="264" stroke="#18B6C9" stroke-width="2" marker-end="url(#arw3)"/>
+  <line x1="634" y1="314" x2="619" y2="314" stroke="#18B6C9" stroke-width="2" marker-end="url(#arw3)"/>
+  <line x1="345" y1="314" x2="330" y2="314" stroke="#18B6C9" stroke-width="2" marker-end="url(#arw3)"/>
+
+  <rect x="56" y="386" width="848" height="98" rx="9" fill="#FFFFFF"/>
+  <text x="76" y="414" font-family="Microsoft YaHei" font-size="14" font-weight="bold" fill="#0B1F33">三个安全阀，保证“自动”不等于“冒险”</text>
+  <rect x="76" y="430" width="250" height="38" rx="6" fill="#EAF7F9"/>
+  <text x="90" y="454" font-family="Microsoft YaHei" font-size="12" font-weight="bold" fill="#14507A">dry_run 安全模式：只导入不删卡</text>
+  <rect x="342" y="430" width="250" height="38" rx="6" fill="#EAF7F9"/>
+  <text x="356" y="454" font-family="Microsoft YaHei" font-size="12" font-weight="bold" fill="#14507A">失败保留源文件 + 指数退避重试</text>
+  <rect x="608" y="430" width="276" height="38" rx="6" fill="#EAF7F9"/>
+  <text x="622" y="454" font-family="Microsoft YaHei" font-size="12" font-weight="bold" fill="#14507A">五态状态机，empty 不污染错误数</text>
+
+  <text x="56" y="524" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">CB08 录音卡应用开发成果汇报 · 2026-11-26</text>
+  <text x="520" y="524" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">证据：假卡 18/18 · 真卡零点击导入</text>
+  <text x="900" y="524" font-family="Microsoft YaHei" font-size="11" fill="#8FA0B0">06</text>
+</svg>

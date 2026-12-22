@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <defs>
+    <marker id="arw" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto-start-reverse">
+      <path d="M0,0 L8,3 L0,6 z" fill="#18B6C9"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="540" fill="#0B1F33"/>
+  <rect x="0" y="0" width="6" height="540" fill="#18B6C9"/>
+  <text x="56" y="64" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#18B6C9">03 / 成果全景</text>
+  <text x="56" y="108" font-family="Microsoft YaHei" font-size="27" font-weight="bold" fill="#FFFFFF">一套设备，三端一体：采集 → 处理 → 交付的闭环</text>
+  <rect x="56" y="126" width="64" height="3" fill="#F2A03D"/>
+
+  <rect x="48" y="206" width="180" height="160" rx="10" fill="none" stroke="#18B6C9" stroke-width="1.5"/>
+  <text x="68" y="240" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#FFFFFF">CB08 录音卡</text>
+  <text x="68" y="266" font-family="Microsoft YaHei" font-size="12" fill="#AFC3D4">BLE 服务 0xAE20</text>
+  <text x="68" y="288" font-family="Microsoft YaHei" font-size="12" fill="#AFC3D4">磁吸 USB 可移动盘</text>
+  <text x="68" y="310" font-family="Microsoft YaHei" font-size="12" fill="#AFC3D4">WAV + 裸 Opus</text>
+  <text x="68" y="346" font-family="Microsoft YaHei" font-size="11" fill="#6F879C">固件 V1.0.0 实测</text>
+
+  <rect x="272" y="146" width="250" height="114" rx="10" fill="#14507A"/>
+  <text x="292" y="180" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#FFFFFF">桌面端 · Web 控制台</text>
+  <text x="292" y="204" font-family="Microsoft YaHei" font-size="12" fill="#C6D6E4">Python + FastAPI + Web UI</text>
+  <text x="292" y="226" font-family="Microsoft YaHei" font-size="12" fill="#C6D6E4">CLI REPL + 浏览器双界面</text>
+  <text x="292" y="248" font-family="Microsoft YaHei" font-size="12" fill="#7FD4DE">105 项单测全绿</text>
+
+  <rect x="272" y="296" width="250" height="114" rx="10" fill="#123A57"/>
+  <text x="292" y="330" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#FFFFFF">USB 自动流水线</text>
+  <text x="292" y="354" font-family="Microsoft YaHei" font-size="12" fill="#C6D6E4">发现 → 校验 → 删卡</text>
+  <text x="292" y="376" font-family="Microsoft YaHei" font-size="12" fill="#C6D6E4">→ 转写 → 同名 txt</text>
+  <text x="292" y="398" font-family="Microsoft YaHei" font-size="12" fill="#7FD4DE">18/18 端到端通过</text>
+
+  <rect x="590" y="186" width="310" height="154" rx="10" fill="#14507A" stroke="#F2A03D" stroke-width="2"/>
+  <text x="612" y="222" font-family="Microsoft YaHei" font-size="17" font-weight="bold" fill="#FFFFFF">本地语音转文字服务</text>
+  <text x="612" y="248" font-family="Microsoft YaHei" font-size="12" fill="#C6D6E4">SenseVoiceSmall（量化 ONNX）</text>
+  <text x="612" y="270" font-family="Microsoft YaHei" font-size="12" fill="#C6D6E4">+ FSMN-VAD　·　CPU 推理</text>
+  <text x="612" y="292" font-family="Microsoft YaHei" font-size="12" fill="#C6D6E4">OpenAI 兼容 · 默认 18080</text>
+  <text x="612" y="320" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#F2A03D">归一化 CER 0.00%　·　RTF 0.040</text>
+
+  <rect x="590" y="380" width="310" height="96" rx="10" fill="#0F3550"/>
+  <text x="612" y="414" font-family="Microsoft YaHei" font-size="16" font-weight="bold" fill="#FFFFFF">安卓端 · 原生 Java</text>
+  <text x="612" y="438" font-family="Microsoft YaHei" font-size="12" fill="#C6D6E4">v1.3.1 · 四 Tab · 158 KB</text>
+  <text x="612" y="460" font-family="Microsoft YaHei" font-size="12" fill="#7FD4DE">730 项离线断言全绿</text>
+
+  <line x1="232" y1="250" x2="266" y2="214" stroke="#18B6C9" stroke-width="1.6" marker-end="url(#arw)"/>
+  <text x="238" y="212" font-family="Microsoft YaHei" font-size="11" fill="#18B6C9">BLE</text>
+  <line x1="232" y1="322" x2="266" y2="350" stroke="#18B6C9" stroke-width="1.6" marker-end="url(#arw)"/>
+  <text x="238" y="378" font-family="Microsoft YaHei" font-size="11" fill="#18B6C9">USB</text>
+  <line x1="526" y1="204" x2="584" y2="236" stroke="#18B6C9" stroke-width="1.6" marker-end="url(#arw)"/>
+  <text x="528" y="204" font-family="Microsoft YaHei" font-size="11" fill="#18B6C9">HTTP</text>
+  <line x1="526" y1="352" x2="584" y2="312" stroke="#18B6C9" stroke-width="1.6" marker-end="url(#arw)"/>
+  <text x="540" y="352" font-family="Microsoft YaHei" font-size="11" fill="#18B6C9">127.0.0.1</text>
+  <line x1="745" y1="344" x2="745" y2="374" stroke="#18B6C9" stroke-width="1.6" marker-end="url(#arw)"/>
+  <text x="752" y="366" font-family="Microsoft YaHei" font-size="11" fill="#18B6C9">局域网 18080</text>
+
+  <text x="56" y="500" font-family="Microsoft YaHei" font-size="13" fill="#AFC3D4">统一产物：音频 + 同名 .txt + .meta.json（sha256 / 模型 / 耗时 / 状态）</text>
+  <text x="720" y="500" font-family="Microsoft YaHei" font-size="13" font-weight="bold" fill="#F2A03D">v1.1.2 → v1.3.1</text>
+  <text x="56" y="524" font-family="Microsoft YaHei" font-size="11" fill="#6F879C">CB08 录音卡应用开发成果汇报 · 2026-11-26</text>
+  <text x="900" y="524" font-family="Microsoft YaHei" font-size="11" fill="#6F879C">04</text>
+</svg>
