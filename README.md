@@ -82,7 +82,6 @@ flowchart LR
 ├── local-asr/                         # 独立本地语音转文字 HTTP 服务
 ├── record cards web/
 │   ├── desktop/                       # 桌面端：CLI、Web、ASR、USB 自动导入
-│   └── miniprogram/                   # 微信小程序
 ├── record cards apk/CB08RecordCard/   # Android 原生端源码、资源与离线构建脚本
 ├── 应用完善/                          # 方案、模型自检与 v1.3 验收报告
 ├── research/                          # 竞品与协议调研笔记

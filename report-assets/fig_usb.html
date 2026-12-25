@@ -1,0 +1,38 @@
+﻿<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1200px;height:770px;overflow:hidden;background:#F7FAFC;color:#1D2B3A;font-family:"Microsoft YaHei","Segoe UI",sans-serif}
+body{padding:36px 52px 26px}
+.kicker{font-size:15px;font-weight:700;color:#18A7B8;letter-spacing:1.6px;margin-bottom:4px}
+h1{margin:0;font-size:31px;line-height:1.25;color:#0B1F33}
+.sub{font-size:16px;color:#5B6B7B;margin-top:6px}
+.rail{margin-top:16px;position:relative}
+.row{display:flex;align-items:center;min-height:82px;border-bottom:1px solid #E0E8EF;position:relative}
+.row:last-child{border-bottom:none}
+.num{width:60px;height:60px;flex:0 0 60px;border-radius:50%;background:#0B1F33;color:#FFFFFF;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:.5px;position:relative;z-index:2}
+.row:nth-child(2) .num,.row:nth-child(4) .num{background:#14507A}
+.row:nth-child(3) .num,.row:nth-child(5) .num{background:#178C9B}
+.row:nth-child(6) .num{background:#D98B2B}
+.body{flex:1;padding:0 18px 0 22px;min-width:0}
+.t{font-size:23px;font-weight:800;color:#0B1F33;line-height:1.3}
+.d{font-size:16px;color:#536476;line-height:1.45;margin-top:3px}
+.tag{flex:0 0 auto;font-size:14px;font-weight:700;color:#14507A;border:1px solid #C8DCE8;background:#F0F7FB;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.tag.warm{color:#8A530E;border-color:#F4D3A8;background:#FFF5E8}
+.foot{margin-top:14px;padding:11px 16px;border-radius:10px;background:#0B1F33;color:#DCE8F2;font-size:14.5px;display:flex;justify-content:space-between;gap:14px;white-space:nowrap}
+.foot b{color:#72DFE9}
+.foot .sep{color:#476177;margin:0 5px}
+</style></head><body>
+<div class="kicker">USB AUTO-IMPORT / SIX SAFETY GATES</div>
+<h1>插卡即交付：先校验、后删卡、再转写的六道安全闸门</h1>
+<div class="sub">面向 Windows 可移动盘的零点击流水线；默认安全模式下只导入、不删卡</div>
+<div class="rail">
+  <div class="row"><div class="num">01</div><div class="body"><div class="t">发现与识别可移动盘</div><div class="d">枚举 DRIVE_REMOVABLE，识别 record/ 目录与 .wav / .opus 文件；不写死盘符，按卷特征识别。</div></div><div class="tag">只读发现</div></div>
+  <div class="row"><div class="num">02</div><div class="body"><div class="t">按 basename 分组</div><div class="d">同一录音的 WAV 与裸 Opus 视为一条；全链路用 path 对象处理中文、空格与长文件名。</div></div><div class="tag">不丢配对</div></div>
+  <div class="row"><div class="num">03</div><div class="body"><div class="t">写入 .part，而不是目标文件</div><div class="d">复制完成前不产生“看似成功”的正式文件；拔卡或 IO 异常时保留临时件，可进入重试。</div></div><div class="tag">不污染目标</div></div>
+  <div class="row"><div class="num">04</div><div class="body"><div class="t">大小 + SHA-256 双重校验</div><div class="d">字节数与内容哈希都一致；一条录音的所有文件全部通过，才允许进入下一道闸门。</div></div><div class="tag warm">双重校验</div></div>
+  <div class="row"><div class="num">05</div><div class="body"><div class="t">原子改名与幂等去重</div><div class="d">校验通过后原子改名为正式文件；以 sha256 识别已导入内容，重名但内容不同则加序号，不覆盖。</div></div><div class="tag">不重复转写</div></div>
+  <div class="row"><div class="num">06</div><div class="body"><div class="t">校验后删卡 → 自动转写 → 同名交付</div><div class="d">仅当全部校验通过且开关开启才删卡；调用 local-asr，写同名 .txt 与 .meta.json，记录模型/耗时/RTF。</div></div><div class="tag warm">先闭环后清理</div></div>
+</div>
+<div class="foot"><span><b>失败策略</b> 保留源文件<span class="sep">·</span> 指数退避 1/2/4/8…s<span class="sep">·</span> 可只重试失败项</span><span><b>状态机</b> pending / transcribing / done / empty_result / failed</span></div>
+</body></html>
+

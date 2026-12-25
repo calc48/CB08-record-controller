@@ -1,0 +1,361 @@
+{
+ "toc": [
+  {
+   "title": "摘　要",
+   "id": "para_OeTsZeF1D6B9",
+   "front": true
+  },
+  {
+   "title": "Abstract",
+   "id": "para_JrAKzTpkf3Og",
+   "front": true
+  },
+  {
+   "title": "第1章 实习背景与任务界定",
+   "id": "para_CPFzWb904AW-",
+   "level": 1
+  },
+  {
+   "title": "1.1 实习背景",
+   "id": "para_uZinZQZ2L2rn",
+   "level": 2
+  },
+  {
+   "title": "1.2 问题提出",
+   "id": "para_Rv6nQFbgyImq",
+   "level": 2
+  },
+  {
+   "title": "1.3 实习目标与交付范围",
+   "id": "para_f1RGRLLtHhka",
+   "level": 2
+  },
+  {
+   "title": "1.4 研究方法与证据口径",
+   "id": "para_skjs5NBLWPBT",
+   "level": 2
+  },
+  {
+   "title": "1.5 报告结构",
+   "id": "para_X-v0lMXTy4rn",
+   "level": 2
+  },
+  {
+   "title": "第2章 行业调研分析与市场研判",
+   "id": "para_JoEltIuXDfbE",
+   "level": 1
+  },
+  {
+   "title": "2.1 品类演进与竞争主线",
+   "id": "para_nyzn6-sCYtWf",
+   "level": 2
+  },
+  {
+   "title": "2.2 竞争格局与价格带分布",
+   "id": "para_ygAdUliGauSJ",
+   "level": 2
+  },
+  {
+   "title": "2.3 技术趋势：云端普惠与端侧拐点并存",
+   "id": "para_UI4f9pTQGVw3",
+   "level": 2
+  },
+  {
+   "title": "2.4 用户痛点与替代性质疑",
+   "id": "para_k1xOx-DKmVzi",
+   "level": 2
+  },
+  {
+   "title": "2.5 市场判断与本项目定位",
+   "id": "para_SPn_bqGQwQex",
+   "level": 2
+  },
+  {
+   "title": "2.6 本章小结",
+   "id": "para_T_xdh_N4T6Bi",
+   "level": 2
+  },
+  {
+   "title": "第3章 系统架构设计与技术选型依据",
+   "id": "para_aFTMCFM_79Mr",
+   "level": 1
+  },
+  {
+   "title": "3.1 设计目标与约束",
+   "id": "para_CmsjMbn5m0B_",
+   "level": 2
+  },
+  {
+   "title": "3.2 总体架构与组件边界",
+   "id": "para_FmkBROYdNlx5",
+   "level": 2
+  },
+  {
+   "title": "3.3 核心技术选型",
+   "id": "para_Fx842wWZfKIR",
+   "level": 2
+  },
+  {
+   "title": "3.4 数据流、产物规范与状态机",
+   "id": "para_z2QgBrNYzkt5",
+   "level": 2
+  },
+  {
+   "title": "3.5 安全、隐私与部署设计",
+   "id": "para_SBN_cyuO9RC9",
+   "level": 2
+  },
+  {
+   "title": "3.6 本章小结",
+   "id": "para_SkZlHIWpGKCl",
+   "level": 2
+  },
+  {
+   "title": "第4章 模块开发过程与关键技术难点",
+   "id": "para_qMmGBvNMWTiV",
+   "level": 1
+  },
+  {
+   "title": "4.1 迭代过程与版本演进",
+   "id": "para_XhCaTgN86EkO",
+   "level": 2
+  },
+  {
+   "title": "4.2 BLE 协议栈与录音控制：从“无响应”到设备真值",
+   "id": "para_NfYzE-roYQut",
+   "level": 2
+  },
+  {
+   "title": "4.3 文件下载与完整性：返回成功不等于数据完整",
+   "id": "para_7mxfAnuD2d72",
+   "level": 2
+  },
+  {
+   "title": "4.4 本地 ASR 服务：把模型封装成可依赖的接口",
+   "id": "para_UyZJa0q7cL4c",
+   "level": 2
+  },
+  {
+   "title": "4.5 USB 自动导入：把不可逆操作关进安全闸门",
+   "id": "para_scdPNV0IRp2h",
+   "level": 2
+  },
+  {
+   "title": "4.6 Android 发布级客户端：长连接与长任务的所有权",
+   "id": "para_I2qRhilv6wCQ",
+   "level": 2
+  },
+  {
+   "title": "4.7 桌面 Web 控制台与 AI 摘要：两个容易被忽略的修复",
+   "id": "para_fAInZBYpTjHk",
+   "level": 2
+  },
+  {
+   "title": "4.8 方法提炼：五条从故障中长出来的经验",
+   "id": "para_MTvYQgm5LBna",
+   "level": 2
+  },
+  {
+   "title": "第5章 测试数据与性能指标",
+   "id": "para_ZUNKVQW2XPB0",
+   "level": 1
+  },
+  {
+   "title": "5.1 测试策略与证据体系",
+   "id": "para_5In38hc7l_5E",
+   "level": 2
+  },
+  {
+   "title": "5.2 功能与回归测试结果",
+   "id": "para_d3OegVTpD04h",
+   "level": 2
+  },
+  {
+   "title": "5.3 性能与资源指标",
+   "id": "para_WcSXLO2nRb25",
+   "level": 2
+  },
+  {
+   "title": "5.4 可靠性、安全性与边界测试",
+   "id": "para_nXESSsRcYZLz",
+   "level": 2
+  },
+  {
+   "title": "5.5 指标解释与效度边界",
+   "id": "para_V7zpBdVXecIb",
+   "level": 2
+  },
+  {
+   "title": "5.6 本章小结",
+   "id": "para_IomJM0LbGqnH",
+   "level": 2
+  },
+  {
+   "title": "第6章 市场验证结果与用户反馈",
+   "id": "para_N2uDAl-8a3sy",
+   "level": 1
+  },
+  {
+   "title": "6.1 验证设计与证据分级",
+   "id": "para__kongHxeDki_",
+   "level": 2
+  },
+  {
+   "title": "6.2 需求侧验证：痛点是否真实",
+   "id": "para_oHErahzq6DvB",
+   "level": 2
+  },
+  {
+   "title": "6.3 方案侧验证：差异化是否成立",
+   "id": "para_ObyXqshyTRaz",
+   "level": 2
+  },
+  {
+   "title": "6.4 体验侧反馈：从“可用”到“好用”",
+   "id": "para_nPh4wv9Bucvx",
+   "level": 2
+  },
+  {
+   "title": "6.5 商业化验证：意愿与渠道仍待检验",
+   "id": "para_pC89z4Fua9K3",
+   "level": 2
+  },
+  {
+   "title": "6.6 市场验证记分卡与下一轮用户验证",
+   "id": "para_k_5MDb4tFTyX",
+   "level": 2
+  },
+  {
+   "title": "6.7 本章小结",
+   "id": "para_FIrR3GAoemNA",
+   "level": 2
+  },
+  {
+   "title": "第7章 个人收获与不足反思",
+   "id": "para_FjOhjEa41aKf",
+   "level": 1
+  },
+  {
+   "title": "7.1 从“功能交付”到“价值交付”",
+   "id": "para_JeYX9dcrk0tp",
+   "level": 2
+  },
+  {
+   "title": "7.2 工程能力的实质提升",
+   "id": "para_XCAuiIPWYqFB",
+   "level": 2
+  },
+  {
+   "title": "7.3 研究能力与证据意识",
+   "id": "para_2cNhr2W85vTK",
+   "level": 2
+  },
+  {
+   "title": "7.4 产品与市场认知",
+   "id": "para_xYeNLPkKhEwD",
+   "level": 2
+  },
+  {
+   "title": "7.5 不足反思",
+   "id": "para_EeVqOgQnbXUa",
+   "level": 2
+  },
+  {
+   "title": "7.6 后续计划与结语",
+   "id": "para_cXS27xu3b3zx",
+   "level": 2
+  },
+  {
+   "title": "参考文献",
+   "id": "para_P0Ly_tcdBcxi",
+   "level": 1
+  },
+  {
+   "title": "附录 A 交付物与证据索引",
+   "id": "para_tDCx7lAwnCrS",
+   "level": 1
+  },
+  {
+   "title": "A.1 交付物清单",
+   "id": "para_AmNSW2gqQcup",
+   "level": 2
+  },
+  {
+   "title": "A.2 主要证据索引",
+   "id": "para_pe8C0JWX1L5o",
+   "level": 2
+  },
+  {
+   "title": "A.3 术语表",
+   "id": "para_BOit-dMlCwAJ",
+   "level": 2
+  },
+  {
+   "title": "A.4 复现入口",
+   "id": "para_2TQGBueC2myz",
+   "level": 2
+  }
+ ],
+ "pageMap": {
+  "摘　要": 2,
+  "Abstract": 3,
+  "第1章 实习背景与任务界定": 6,
+  "1.1 实习背景": 6,
+  "1.2 问题提出": 6,
+  "1.3 实习目标与交付范围": 7,
+  "1.4 研究方法与证据口径": 8,
+  "1.5 报告结构": 9,
+  "第2章 行业调研分析与市场研判": 10,
+  "2.1 品类演进与竞争主线": 10,
+  "2.2 竞争格局与价格带分布": 12,
+  "2.3 技术趋势：云端普惠与端侧拐点并存": 13,
+  "2.4 用户痛点与替代性质疑": 14,
+  "2.5 市场判断与本项目定位": 15,
+  "2.6 本章小结": 16,
+  "第3章 系统架构设计与技术选型依据": 17,
+  "3.1 设计目标与约束": 17,
+  "3.2 总体架构与组件边界": 17,
+  "3.3 核心技术选型": 19,
+  "3.4 数据流、产物规范与状态机": 21,
+  "3.5 安全、隐私与部署设计": 22,
+  "3.6 本章小结": 23,
+  "第4章 模块开发过程与关键技术难点": 24,
+  "4.1 迭代过程与版本演进": 24,
+  "4.2 BLE 协议栈与录音控制：从“无响应”到设备真值": 25,
+  "4.3 文件下载与完整性：返回成功不等于数据完整": 26,
+  "4.4 本地 ASR 服务：把模型封装成可依赖的接口": 26,
+  "4.5 USB 自动导入：把不可逆操作关进安全闸门": 27,
+  "4.6 Android 发布级客户端：长连接与长任务的所有权": 29,
+  "4.7 桌面 Web 控制台与 AI 摘要：两个容易被忽略的修复": 30,
+  "4.8 方法提炼：五条从故障中长出来的经验": 31,
+  "第5章 测试数据与性能指标": 32,
+  "5.1 测试策略与证据体系": 32,
+  "5.2 功能与回归测试结果": 33,
+  "5.3 性能与资源指标": 34,
+  "5.4 可靠性、安全性与边界测试": 37,
+  "5.5 指标解释与效度边界": 37,
+  "5.6 本章小结": 38,
+  "第6章 市场验证结果与用户反馈": 39,
+  "6.1 验证设计与证据分级": 39,
+  "6.2 需求侧验证：痛点是否真实": 40,
+  "6.3 方案侧验证：差异化是否成立": 41,
+  "6.4 体验侧反馈：从“可用”到“好用”": 43,
+  "6.5 商业化验证：意愿与渠道仍待检验": 43,
+  "6.6 市场验证记分卡与下一轮用户验证": 44,
+  "6.7 本章小结": 44,
+  "第7章 个人收获与不足反思": 45,
+  "7.1 从“功能交付”到“价值交付”": 45,
+  "7.2 工程能力的实质提升": 45,
+  "7.3 研究能力与证据意识": 46,
+  "7.4 产品与市场认知": 47,
+  "7.5 不足反思": 47,
+  "7.6 后续计划与结语": 48,
+  "参考文献": 49,
+  "附录 A 交付物与证据索引": 50,
+  "A.1 交付物清单": 50,
+  "A.2 主要证据索引": 50,
+  "A.3 术语表": 52,
+  "A.4 复现入口": 52
+ },
+ "generatedAt": "2026-12-25T15:50:25.588Z"
+}

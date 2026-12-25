@@ -1,15 +1,15 @@
 {
-  "host": "127.0.0.1",
-  "port": 18080,
-  "token": "",
-  "model_cache_dir": "",
-  "ffmpeg_dir": "D:\\ffmpeg\\bin",
-  "max_upload_mb": 300,
-  "max_duration_sec": 1800,
-  "request_timeout_sec": 900,
-  "max_concurrency": 2,
-  "intra_op_num_threads": 8,
-  "textnorm": "withitn",
-  "auto_gain": true,
-  "log_level": "INFO"
+    "host":  "0.0.0.0",
+    "port":  18080,
+    "token":  "80858265dacd878a09d2235bb57c5b997f78d7c45b268913",
+    "model_cache_dir":  "",
+    "ffmpeg_dir":  "D:\\ffmpeg\\bin",
+    "max_upload_mb":  300,
+    "max_duration_sec":  1800,
+    "request_timeout_sec":  900,
+    "max_concurrency":  2,
+    "intra_op_num_threads":  8,
+    "textnorm":  "withitn",
+    "auto_gain":  true,
+    "log_level":  "INFO"
 }

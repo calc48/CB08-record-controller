@@ -1,0 +1,30 @@
+{
+  "kicker": "GRADUATION INTERNSHIP REPORT  /  2026",
+  "label": "毕业实习报告",
+  "title1": "AI+录音卡本地优先全栈套件",
+  "title2": "设计与实现",
+  "subtitle": "——基于 CB08 / QS668 的毕业实习报告",
+  "tagline": "从录音卡控制、文件完整性，到本地语音转写与可追溯交付",
+  "date": "2026年12月",
+  "reportDate": "2026年12月25日",
+  "fields": [
+    ["学生姓名", "________________"],
+    ["学　　号", "________________"],
+    ["学院 / 专业", "________________"],
+    ["指导教师", "________________"],
+    ["实习时间", "2026年9月—2026年12月"],
+    ["报告日期", "2026年12月25日"]
+  ],
+  "abstractCN": [
+    "AI 录音卡在 2023 年后快速升温，但主流产品普遍将转写与理解放在云端，带来联网依赖、数据出端与订阅约束。针对这一矛盾，本实习以 199 元级 CB08/QS668 开放协议录音卡为对象，设计并实现了一套本地优先的桌面端、Android 原生端与 local-asr 服务套件：桌面端以 Python、bleak、FastAPI 与原生 Web 构建控制台，Android 端以 Java 平台 API 实现 BLE 控制与移动交付，local-asr 以 SenseVoiceSmall 量化 ONNX 与 FSMN-VAD 提供 CPU 可运行的 OpenAI 兼容转写；USB 自动导入遵循“先落盘、再校验、后删卡”的安全闸门，并将音频、文本与模型/耗时元数据组织为可追溯产物。",
+    "经过多轮真机迭代，Android 端 730 项离线断言、模拟器 15 项与真机 12 项端到端用例通过，本地 ASR 在 i7-13650HX CPU 上 RTF 0.037–0.058、常驻内存约 385 MB，APK 体积 158,142 字节。调研与竞品实测表明，价格与数据控制力之间存在“低成本 × 高控制”的空白，但本项目尚无外部用户样本，准确率证据也主要来自合成语音与低人声真实样本。",
+    "报告因此将结论限定为：工程可行性与内部试用闭环已成立，市场接受度与商业模式尚未验证。对本地优先类产品的启示是：其价值不在节省 API 费用，而在隐私、数据主权与可追溯；只有把“不丢数据、失败可恢复、结果可审计”做成可验证的工程事实，才具备进入真实用户验证的前提。"
+  ],
+  "keywordsCN": "AI 录音卡；本地优先；语音识别；SenseVoice；全栈开发；毕业实习",
+  "abstractEN": [
+    "AI voice cards have expanded rapidly since 2023, yet most commercial products keep transcription and understanding in the cloud, creating dependence on connectivity, data upload, and subscription quotas. This internship addresses that tension with a local-first companion suite for the 199-RMB CB08/QS668 open-protocol voice card. The suite consists of a Python/bleak/FastAPI desktop console, a Java Android client built on platform APIs, and a local-asr service using quantized SenseVoiceSmall ONNX with FSMN-VAD on CPU. Its USB auto-import pipeline follows a “persist first, verify, then delete” safety sequence and produces traceable audio, text, and metadata artifacts.",
+    "Across multiple rounds of device iteration, the Android client passes 730 offline assertions, 15 emulator cases, and 12 on-device end-to-end cases; local ASR reaches RTF 0.037–0.058 on an i7-13650HX CPU with about 385 MB resident memory, and the APK is 158,142 bytes. Research and a hands-on test of a major cloud competitor indicate a gap between low cost and strong data control. However, no external user study has been conducted, and accuracy evidence is limited to synthetic speech and low-speech real samples.",
+    "The report therefore limits its claims to engineering feasibility and an internal validation loop; market acceptance and business viability remain unverified. The key implication is that local-first products are justified not by API cost savings, but by privacy, data sovereignty, and traceability—and only verifiable guarantees against data loss make external user validation meaningful."
+  ],
+  "keywordsEN": "AI voice card; local-first; speech recognition; SenseVoice; full-stack development; internship"
+}
