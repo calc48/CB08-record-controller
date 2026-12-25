@@ -29,6 +29,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import uuid
@@ -36,6 +37,9 @@ import wave
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
+
+from .transcripts import (transcript_lock, write_transcript,
+                          write_transcript_failure)
 
 logger = logging.getLogger(__name__)
 
@@ -72,10 +76,12 @@ class UsbConfig:
     auto_transcribe: bool = True
     #: 本地 ASR 服务地址（POST {asr_base_url}/v1/audio/transcriptions）
     asr_base_url: str = "http://127.0.0.1:18080"
+    #: 可选访问令牌（X-ASR-Token）；只持久化在本机配置，API 不返回明文
+    asr_token: str = ""
     #: ASR 单次请求超时（秒）
     asr_timeout: float = 120.0
     #: 轮询间隔（秒）
-    poll_interval: float = 3.0
+    poll_interval: float = 30.0
     #: 测试/无卡环境：把该普通目录当作“录音卡根目录”监视（空 = 用真实可移动盘）
     watch_dir: str = ""
     #: 是否按日期归档到子目录（关闭则直接放 output_dir 根）
@@ -103,8 +109,11 @@ class UsbConfig:
         return bool(self.auto_delete) and not bool(self.dry_run)
 
     def as_safe_dict(self) -> dict:
-        """给前端用的配置（无敏感字段，本配置本来就没有密钥）。"""
-        return asdict(self)
+        """给前端用的配置：隐藏令牌明文，只暴露是否已配置。"""
+        data = asdict(self)
+        data["asr_token_configured"] = bool(data.pop("asr_token", ""))
+        data["asr_token"] = ""
+        return data
 
     @classmethod
     def from_dict(cls, raw: dict) -> "UsbConfig":
@@ -149,6 +158,11 @@ class UsbConfig:
         if not re.match(r"^https?://[^/\s]+", base):
             base = cls.asr_base_url
         cfg.asr_base_url = base
+        raw_token = str(raw.get("asr_token") or "").strip()
+        # 请求头不允许 CR/LF；异常配置直接丢弃令牌，避免头注入。
+        if "\r" in raw_token or "\n" in raw_token:
+            raw_token = ""
+        cfg.asr_token = raw_token[:4096]
         cfg.asr_timeout = _num("asr_timeout", cfg.asr_timeout, 1.0, 3600.0)
         cfg.poll_interval = _num("poll_interval", cfg.poll_interval, 0.5, 3600.0)
         cfg.max_retries = int(_num("max_retries", cfg.max_retries, 0, 20, int))
@@ -209,10 +223,22 @@ def save_config(output_dir: Path, cfg: UsbConfig) -> None:
 
 
 def _atomic_write_text(path: Path, text: str) -> None:
-    """原子写文本：临时文件 + os.replace（同目录，保证原子性）。"""
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(str(tmp), str(path))
+    """原子写文本：每次使用唯一临时文件 + os.replace（同目录）。"""
+    path = Path(path)
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
 def sanitize_filename(name: str, max_stem_len: int = 180) -> str:
@@ -728,9 +754,11 @@ def _is_no_speech_body(raw: bytes) -> bool:
 class LocalAsrClient:
     """调用本地 ASR 服务的极简客户端（``urllib``/``http.client`` 标准库）。"""
 
-    def __init__(self, base_url: str, timeout: float = 120.0):
+    def __init__(self, base_url: str, timeout: float = 120.0,
+                 token: str = ""):
         self.base_url = (base_url or "").strip().rstrip("/")
         self.timeout = float(timeout)
+        self.token = str(token or "").strip().replace("\r", "").replace("\n", "")
         self.transcribe_path = "/v1/audio/transcriptions"
         self.health_path = "/health"
 
@@ -760,6 +788,8 @@ class LocalAsrClient:
         try:
             conn.putrequest(method.upper(), full_path, skip_accept_encoding=True)
             conn.putheader("Accept", "application/json")
+            if self.token:
+                conn.putheader("X-ASR-Token", self.token)
             if content_type:
                 conn.putheader("Content-Type", content_type)
             if content_length is not None:
@@ -875,79 +905,27 @@ def local_asr_transcribe(path: Path, language: str = "auto") -> str:
 
 def write_transcript_files(audio_path: Path, output_dir: Path, text: str,
                            meta: Optional[dict] = None) -> Path:
-    """写同名 ``.txt``（UTF-8 无 BOM，末尾一个换行，沿用现有约定）。
-
-    同时写向后兼容的 ``.transcript.json``（现有前端转写面板读它），
-    以及本流水线的 ``.meta.json``。返回 txt 路径。
-    """
+    """兼容包装：统一交给 ``recorder.transcripts.write_transcript`` 落盘。"""
     audio_path = Path(audio_path)
-    output_dir = Path(output_dir)
-    txt_path = audio_path.with_suffix(".txt")
-    txt_path.write_text((text or "") + "\n", encoding="utf-8")
-
     meta = dict(meta or {})
-    try:
-        rel_audio = audio_path.relative_to(output_dir).as_posix()
-    except ValueError:
-        rel_audio = audio_path.name
-    try:
-        rel_txt = txt_path.relative_to(output_dir).as_posix()
-    except ValueError:
-        rel_txt = txt_path.name
-
-    # 1) 兼容现有前端/摘要/导出链路：.transcript.json
-    transcript = {
-        "text": text or "",
-        "segments": [],
-        "txt": rel_txt,
-        "source": rel_audio,
-        "model": str(meta.get("model") or ""),
-        "spk": False,
-        "spk_mode": "off",
-        "language": str(meta.get("language") or "auto"),
-        "saved_at": int(time.time() * 1000),
-    }
-    try:
-        audio_path.with_suffix(".transcript.json").write_text(
-            json.dumps(transcript, ensure_ascii=False, indent=2),
-            encoding="utf-8")
-    except OSError as exc:
-        logger.warning("写入 .transcript.json 失败：%s", exc)
-
-    # 2) USB 导入流水线的 .meta.json
-    meta_out = dict(meta)
-    meta_out.setdefault("version", 1)
-    meta_out["source"] = rel_audio
-    meta_out["txt"] = rel_txt
-    meta_out["text"] = text or ""
-    meta_out["text_length"] = len(text or "")
-    meta_out["transcribed_at"] = int(time.time() * 1000)
-    meta_out["status"] = meta_out.get("status") or "ok"
-    try:
-        audio_path.with_suffix(".meta.json").write_text(
-            json.dumps(meta_out, ensure_ascii=False, indent=2),
-            encoding="utf-8")
-    except OSError as exc:
-        logger.warning("写入 .meta.json 失败：%s", exc)
-    return txt_path
+    write_transcript(
+        audio_path, Path(output_dir), text or "",
+        model=str(meta.get("model") or ""),
+        spk=bool(meta.get("spk")),
+        spk_mode=str(meta.get("spk_mode") or "off"),
+        language=str(meta.get("language") or "auto"),
+        meta=meta,
+    )
+    return audio_path.with_suffix(".txt")
 
 
 def _write_failure_meta(audio_path: Path, output_dir: Path, meta: dict) -> None:
     """失败/空结果也写 .meta.json（不写 txt），便于排查且不冒充成功。"""
-    try:
-        rel_audio = Path(audio_path).relative_to(Path(output_dir)).as_posix()
-    except ValueError:
-        rel_audio = Path(audio_path).name
     out = dict(meta)
     out.setdefault("version", 1)
-    out["source"] = rel_audio
     out.setdefault("status", "failed")
     out["updated_at"] = int(time.time() * 1000)
-    try:
-        Path(audio_path).with_suffix(".meta.json").write_text(
-            json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
-    except OSError as exc:
-        logger.warning("写入失败 .meta.json 失败：%s", exc)
+    write_transcript_failure(Path(audio_path), Path(output_dir), out)
 
 
 # ============================================================================
@@ -996,12 +974,14 @@ class HistoryStore:
                 self.seen = dict(items[-self.MAX_SEEN:])
             payload = {"version": 1, "records": self.records,
                        "seen": self.seen}
-        try:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            _atomic_write_text(self.path, json.dumps(
-                payload, ensure_ascii=False, indent=2))
-        except OSError as exc:
-            logger.warning("保存 USB 历史失败：%s", exc)
+            # 锁必须覆盖整个“快照 + 写盘”，否则旧快照可能后落盘覆盖新记录；
+            # 唯一临时文件同时避免并发写入争抢同一个 .tmp。
+            try:
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                _atomic_write_text(self.path, json.dumps(
+                    payload, ensure_ascii=False, indent=2))
+            except OSError as exc:
+                logger.warning("保存 USB 历史失败：%s", exc)
 
     # ------------------------------------------------------------------
 
@@ -1087,7 +1067,9 @@ class UsbImportService:
         self.cfg = config or load_config(self.output_dir)
         self._drive_provider = drive_provider or list_removable_drives
         self._asr_client = asr_client or LocalAsrClient(
-            self.cfg.asr_base_url, self.cfg.asr_timeout)
+            self.cfg.asr_base_url, self.cfg.asr_timeout, self.cfg.asr_token)
+        if hasattr(self._asr_client, "token"):
+            self._asr_client.token = self.cfg.asr_token
         self.event_cb = event_cb
         self.history = history or HistoryStore(self.output_dir,
                                                limit=self.cfg.history_limit)
@@ -1163,8 +1145,19 @@ class UsbImportService:
 
     def apply_config(self, raw: dict) -> dict:
         """合并新配置并持久化；返回生效后的配置。"""
+        updates = dict(raw or {})
+        clear_token = bool(updates.pop("clear_asr_token", False))
+        if "asr_token" in updates:
+            token = str(updates.get("asr_token") or "").strip()
+            if token:
+                updates["asr_token"] = token
+            else:
+                # 密码框留空 = 保留旧令牌，避免只改其他配置时意外清掉鉴权。
+                updates.pop("asr_token", None)
+        if clear_token:
+            updates["asr_token"] = ""
         merged = self.cfg.as_dict()
-        for k, v in (raw or {}).items():
+        for k, v in updates.items():
             if k in merged:
                 merged[k] = v
         new_cfg = UsbConfig.from_dict(merged)
@@ -1175,6 +1168,8 @@ class UsbImportService:
         if self._asr_client is not None:
             self._asr_client.base_url = new_cfg.asr_base_url
             self._asr_client.timeout = new_cfg.asr_timeout
+            if hasattr(self._asr_client, "token"):
+                self._asr_client.token = new_cfg.asr_token
         self._wake.set()
         logger.info("USB 配置已更新：%s",
                     json.dumps(new_cfg.as_safe_dict(), ensure_ascii=False))
@@ -1621,7 +1616,12 @@ class UsbImportService:
             return dict(ready[0])
 
     def _run_transcribe(self, item: dict) -> None:
+        """持有按文件锁执行整段“识别 + 落盘”，与手动转写互斥。"""
         audio = Path(item["audio"])
+        with transcript_lock(audio):
+            self._run_transcribe_locked(item, audio)
+
+    def _run_transcribe_locked(self, item: dict, audio: Path) -> None:
         item_id = item["id"]
         if not audio.is_file():
             with self._lock:

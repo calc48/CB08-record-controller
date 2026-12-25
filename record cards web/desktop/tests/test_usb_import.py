@@ -75,6 +75,8 @@ class MockAsrServer:
         self.default = (200, json.dumps({"text": "默认转写结果"},
                                         ensure_ascii=False).encode())
         self.health_ok = True
+        self.required_token = None
+        self.auth_headers = []
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -104,6 +106,14 @@ class MockAsrServer:
                 if idx >= 0:
                     end = body.find(b'"', idx + len(marker))
                     name = body[idx + len(marker):end].decode("utf-8", "replace")
+                token = self.headers.get("X-ASR-Token")
+                outer.auth_headers.append(token)
+                if outer.required_token is not None and token != outer.required_token:
+                    self._send(401, json.dumps({
+                        "error": {"message": "缺少或错误的 X-ASR-Token 头",
+                                  "code": "unauthorized"}},
+                        ensure_ascii=False).encode())
+                    return
                 outer.requests.append(name)
                 status, payload = (outer.script.pop(0) if outer.script
                                    else outer.default)
@@ -165,6 +175,7 @@ class TestHelpers(unittest.TestCase):
         self.assertTrue(got.endswith(".wav"))
 
     def test_config_roundtrip_and_clamp(self):
+        self.assertEqual(U.UsbConfig().poll_interval, 30.0)
         cfg = U.UsbConfig.from_dict({
             "enabled": "false", "auto_delete": 0, "auto_transcribe": "on",
             "dry_run": "true",
@@ -406,6 +417,39 @@ class TestHistoryStore(unittest.TestCase):
                                   "stem": f"s{i}"})
             self.assertLessEqual(len(store.records), 5)
 
+    def test_concurrent_saves_do_not_lose_records_or_collide(self):
+        """轮询/转写线程并发保存时，不能争抢 .tmp，也不能用旧快照覆盖新记录。"""
+        with tempfile.TemporaryDirectory() as tmp, \
+                self.assertNoLogs("recorder.usb_import", level="WARNING"):
+            out = Path(tmp)
+            store = U.HistoryStore(out, limit=200)
+            barrier = threading.Barrier(4)
+            errors = []
+            per_thread = 15
+
+            def worker(tag):
+                try:
+                    barrier.wait(3)
+                    for i in range(per_thread):
+                        store.add_record({"kind": "import", "status": "ok",
+                                          "stem": f"{tag}-{i}"})
+                except Exception as exc:  # pragma: no cover - 失败时供断言读取
+                    errors.append(exc)
+
+            threads = [threading.Thread(target=worker, args=(f"t{n}",))
+                       for n in range(4)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(15)
+            self.assertFalse(any(t.is_alive() for t in threads))
+            self.assertEqual(errors, [])
+            self.assertEqual(len(store.records), 4 * per_thread)
+            loaded = U.HistoryStore(out, limit=200)
+            self.assertEqual(len(loaded.records), 4 * per_thread)
+            self.assertEqual(len({r["id"] for r in loaded.records}), 4 * per_thread)
+            self.assertEqual(list(out.glob("*.tmp")), [])
+
 
 # ---------------------------------------------------------------------------
 # ASR 客户端
@@ -427,6 +471,21 @@ class TestLocalAsrClient(unittest.TestCase):
             out = client.transcribe(wav)
             self.assertEqual(out["text"], "默认转写结果")
             self.assertEqual(self.server.requests, ["中文 文件名.wav"])
+
+    def test_token_header_is_sent_and_clears_401(self):
+        self.server.required_token = "test-asr-token"
+        with tempfile.TemporaryDirectory() as tmp:
+            wav = make_wav(Path(tmp) / "a.wav")
+            with self.assertRaises(U.AsrHttpError) as ctx:
+                U.LocalAsrClient(self.server.url).transcribe(wav)
+            self.assertEqual(ctx.exception.status, 401)
+            self.assertEqual(self.server.requests, [])
+
+            client = U.LocalAsrClient(
+                self.server.url, timeout=10, token="test-asr-token")
+            out = client.transcribe(wav)
+            self.assertEqual(out["text"], "默认转写结果")
+            self.assertEqual(self.server.auth_headers, [None, "test-asr-token"])
 
     def test_empty_text(self):
         self.server.default = (200, b'{"text": ""}')
@@ -516,6 +575,31 @@ class TestServicePipeline(unittest.TestCase):
             **kwargs)
         svc.events = events
         return svc
+
+    def test_apply_config_masks_preserves_and_clears_asr_token(self):
+        svc = self.make_service()
+        secret = "dummy-asr-token-for-test"
+        safe = svc.apply_config({"asr_token": secret})
+        self.assertEqual(safe["asr_token"], "")
+        self.assertTrue(safe["asr_token_configured"])
+        self.assertNotIn(secret, json.dumps(safe))
+        self.assertEqual(svc.cfg.asr_token, secret)
+        self.assertEqual(svc._asr_client.token, secret)
+        saved = json.loads((self.out / ".usb_config.json")
+                           .read_text(encoding="utf-8"))
+        self.assertEqual(saved["asr_token"], secret)
+
+        # 只改其他配置或密码框提交空字符串时保留旧令牌
+        safe2 = svc.apply_config({"poll_interval": 45, "asr_token": ""})
+        self.assertEqual(svc.cfg.asr_token, secret)
+        self.assertEqual(svc._asr_client.token, secret)
+        self.assertTrue(safe2["asr_token_configured"])
+
+        # 显式清除
+        safe3 = svc.apply_config({"clear_asr_token": True})
+        self.assertEqual(svc.cfg.asr_token, "")
+        self.assertEqual(svc._asr_client.token, "")
+        self.assertFalse(safe3["asr_token_configured"])
 
     def test_full_pipeline_import_delete_transcribe(self):
         svc = self.make_service()
@@ -938,6 +1022,47 @@ class TestUsbWebApi(unittest.TestCase):
         self.assertEqual(r3.status_code, 200)
         self.assertGreaterEqual(r3.json()["poll_interval"], 0.5)
         self.assertTrue(r3.json()["asr_base_url"].startswith("http://"))
+
+    def test_asr_token_masked_and_enables_authenticated_transcription(self):
+        secret = "dummy-api-asr-token"
+        self.server.required_token = secret
+        r = self.client.post("/api/usb/config", json={
+            "asr_token": secret, "auto_transcribe": True,
+            "auto_delete": False, "asr_base_url": self.server.url,
+        })
+        self.assertEqual(r.status_code, 200, r.text)
+        cfg = r.json()
+        self.assertEqual(cfg["asr_token"], "")
+        self.assertTrue(cfg["asr_token_configured"])
+        self.assertNotIn(secret, r.text)
+        for path in ("/api/usb/config", "/api/usb/status"):
+            resp = self.client.get(path)
+            self.assertNotIn(secret, resp.text)
+            self.assertTrue(resp.json()["asr_token_configured"] if path.endswith("config")
+                            else resp.json()["config"]["asr_token_configured"])
+
+        r2 = self.client.post("/api/usb/scan", json={})
+        self.assertEqual(r2.status_code, 200, r2.text)
+        self.assertEqual(len(r2.json()["imported"]), 1)
+        drain_transcribe(self.svc)
+        self.assertEqual(self.svc.pending_count(), 0)
+        self.assertEqual(self.server.auth_headers, [secret])
+        wavs = list(self.out.glob("*.wav"))
+        self.assertEqual(len(wavs), 1)
+        self.assertTrue(wavs[0].with_suffix(".txt").is_file())
+        hist = self.client.get("/api/usb/history?limit=20").json()
+        self.assertTrue(any(rec.get("kind") == "transcribe"
+                            and rec.get("status") == "ok" for rec in hist))
+
+        # 保存其他配置时，不提交 asr_token 不会把旧令牌清掉
+        r3 = self.client.post("/api/usb/config", json={"poll_interval": 33})
+        self.assertEqual(r3.status_code, 200)
+        self.assertTrue(r3.json()["asr_token_configured"])
+        self.assertEqual(self.svc._asr_client.token, secret)
+        # 显式清除后才移除
+        r4 = self.client.post("/api/usb/config", json={"clear_asr_token": True})
+        self.assertFalse(r4.json()["asr_token_configured"])
+        self.assertEqual(self.svc._asr_client.token, "")
 
     def test_scan_endpoint_and_history(self):
         r = self.client.post("/api/usb/scan", json={})

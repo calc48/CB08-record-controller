@@ -4,10 +4,12 @@
 fastapi/httpx 未安装时整组跳过。
 """
 import struct
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 try:
     from fastapi.testclient import TestClient
@@ -100,6 +102,106 @@ class TestWebApi(unittest.TestCase):
         r = self.client.get("/")
         self.assertEqual(r.status_code, 200)
         self.assertIn("QS668", r.text)
+
+    def test_selftest_runs_backend_protocol(self):
+        r = self.client.get("/api/selftest")
+        self.assertEqual(r.status_code, 200)
+        data = r.json()
+        self.assertTrue(data["ok"])
+        self.assertEqual(data["passed"], data["total"])
+        self.assertGreaterEqual(data["total"], 14)
+        self.assertIn("2-2 下载请求帧（协议 7.3 节）",
+                      [item["label"] for item in data["checks"]])
+
+    def test_manual_transcribe_and_edit_keep_all_metadata_in_sync(self):
+        wav = Path(self._tmp.name) / "meeting.wav"
+        wav.write_bytes(b"RIFF" + struct.pack("<I", 4) + b"WAVE")
+        fake = {"text": "模型结果", "segments": [{"text": "模型结果"}],
+                "spk_mode": "off"}
+        with mock.patch("recorder.web.asr.transcribe_file_sync", return_value=fake) as run:
+            r = self.client.post("/api/transcribe", json={
+                "name": "meeting.wav", "model": "sensevoice",
+                "language": "zh", "spk": False, "volume_gain": "auto",
+            })
+        self.assertEqual(r.status_code, 200, r.text)
+        data = r.json()
+        self.assertEqual(data["txt"], "meeting.txt")
+        self.assertEqual(data["model"], "sensevoice")
+        self.assertEqual(run.call_count, 1)
+        meta = json.loads(wav.with_suffix(".meta.json").read_text(encoding="utf-8"))
+        transcript = json.loads(wav.with_suffix(".transcript.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["origin"], "manual")
+        self.assertEqual(meta["status"], "ok")
+        self.assertEqual(meta["text"], "模型结果")
+        self.assertEqual(transcript["text"], "模型结果")
+        self.assertEqual(wav.with_suffix(".txt").read_text(encoding="utf-8"), "模型结果\n")
+
+        r = self.client.post("/api/save_transcript",
+                             json={"name": "meeting.wav", "text": "人工修订"})
+        self.assertEqual(r.status_code, 200, r.text)
+        transcript = json.loads(wav.with_suffix(".transcript.json").read_text(encoding="utf-8"))
+        meta = json.loads(wav.with_suffix(".meta.json").read_text(encoding="utf-8"))
+        self.assertEqual(transcript["text"], "人工修订")
+        self.assertEqual(transcript["model"], "sensevoice")
+        self.assertEqual(meta["text"], "人工修订")
+        self.assertEqual(meta["text_length"], 4)
+        self.assertEqual(wav.with_suffix(".txt").read_text(encoding="utf-8"), "人工修订\n")
+
+    def test_markdown_export_scope_summary_and_full(self):
+        out = Path(self._tmp.name)
+        wav = out / "meeting.wav"
+        wav.write_bytes(b"RIFF" + struct.pack("<I", 4) + b"WAVE")
+        wav.with_suffix(".transcript.json").write_text(json.dumps({
+            "text": "独立转写正文", "segments": [], "model": "sensevoice",
+            "language": "zh", "spk": False, "spk_mode": "off",
+        }, ensure_ascii=False), encoding="utf-8")
+        wav.with_suffix(".summary.json").write_text(json.dumps({
+            "title": "周会", "summary": "摘要内容",
+            "key_points": ["要点"], "decisions": [], "todos": [],
+            "risks": [], "questions": [], "next": [], "tags": [],
+        }, ensure_ascii=False), encoding="utf-8")
+
+        r = self.client.post("/api/export_markdown",
+                             json={"name": "meeting.wav", "scope": "summary"})
+        self.assertEqual(r.status_code, 200, r.text)
+        data = r.json()
+        self.assertEqual(data["scope"], "summary")
+        self.assertEqual(data["filename"], "meeting_摘要.md")
+        self.assertIn("摘要内容", data["content"])
+        self.assertNotIn("独立转写正文", data["content"])
+        self.assertFalse(wav.with_suffix(".md").exists())
+
+        r = self.client.post("/api/export_markdown",
+                             json={"name": "meeting.wav", "scope": "full"})
+        self.assertEqual(r.status_code, 200, r.text)
+        data = r.json()
+        self.assertEqual(data["scope"], "full")
+        saved = wav.with_suffix(".md").read_text(encoding="utf-8")
+        self.assertIn("摘要内容", saved)
+        self.assertIn("独立转写正文", saved)
+        self.assertIn("## 📝 转写全文", saved)
+
+    def test_archive_moves_all_transcript_sidecars(self):
+        out = Path(self._tmp.name)
+        wav = out / "meeting.wav"
+        wav.write_bytes(b"RIFF" + struct.pack("<I", 4) + b"WAVE")
+        suffixes = [".txt", ".transcript.json", ".meta.json",
+                    ".summary.json", ".mindmap.md", ".md"]
+        for suffix in suffixes:
+            wav.with_suffix(suffix).write_text("sidecar", encoding="utf-8")
+        r = self.client.post("/api/archive",
+                             json={"name": "meeting.wav", "folder": "2026-01-02"})
+        self.assertEqual(r.status_code, 200, r.text)
+        moved = {item[0] for item in r.json()["moved"]}
+        expected = {"meeting.wav"} | {"meeting" + suffix for suffix in suffixes}
+        self.assertEqual(moved, expected)
+        self.assertEqual(len(list((out / "2026-01-02").iterdir())), len(expected))
+
+    def test_legacy_duplicate_routes_removed(self):
+        routes = {getattr(route, "path", None) for route in self.app.routes}
+        for path in ("/api/segment", "/api/convert_raw_opus",
+                     "/api/summary", "/api/export_md"):
+            self.assertNotIn(path, routes)
 @unittest.skipUnless(HAS_FASTAPI, "未安装 fastapi/httpx")
 class TestWebWithFakeDevice(unittest.IsolatedAsyncioTestCase):
     """直连 Recorder + FakeTransport，验证 web 层用到的设备调用链。"""

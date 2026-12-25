@@ -30,6 +30,8 @@ from .cli import (GAIN_NAMES, RESULT_NAMES, RT_STATE_NAMES, STATE_NAMES,
                   fmt_duration, fmt_file_time, fmt_size)
 from .device import Recorder, RecorderError
 from .protocol import FileEntry
+from .transcripts import (save_transcript_edit, transcript_lock,
+                          write_transcript)
 
 logger = logging.getLogger(__name__)
 
@@ -924,19 +926,6 @@ def create_app(output_dir: Path):
                 log_push("WARN", f"Opus→WAV 转换失败：{exc}，保留原始 Opus 文件")
         return download_json(result)
 
-    @app.post("/api/segment")
-    async def api_segment(req: Request):
-        require_connected()
-        body = await read_json(req)
-        busy_guard()
-        entry = entry_by_index(body.get("index"))
-        start, end = int(body.get("start", 0)), int(body.get("end", 0))
-        if not (0 <= start < end):
-            raise RecorderError("字节范围无效（需 0 <= start < end）")
-        async with op_lock:
-            result = await recorder.download_segment(entry, start, end)
-        return download_json(result)
-
     @app.post("/api/abort")
     async def api_abort():
         require_connected()
@@ -1002,26 +991,6 @@ def create_app(output_dir: Path):
             msg = f"删除失败（code={code}），请刷新列表核对"
         return {"message": msg}
 
-    @app.post("/api/convert_raw_opus")
-    async def api_convert_raw_opus(req: Request):
-        """把以前实时录音写出来的"裸 40B raw OPUS"（无法播放）转成合法 Ogg Opus。
-
-        body: { "name": "相对 output_dir 文件名", "replace": bool }
-        replace=False → 输出为 {stem}.oggified.opus（不碰原文件）
-        replace=True  → 原文件重命名备份为 *.raw_opus_backup，成品覆盖原文件名
-        """
-        body = await read_json(req)
-        busy_guard()
-        name = str(body.get("name") or "")
-        if not name:
-            raise RecorderError("缺少 name")
-        replace = bool(body.get("replace", False))
-        try:
-            result = recorder.convert_raw_opus_to_ogg(name, replace=replace)
-        except FileNotFoundError as exc:
-            raise RecorderError(str(exc)) from exc
-        return result
-
     # ------------------------------------------------ 语音转文字
 
     @app.post("/api/transcribe")
@@ -1054,8 +1023,6 @@ def create_app(output_dir: Path):
                 path = _resolve_safe_name(recorder.output_dir, name_raw)
                 if not path.is_file():
                     raise RecorderError("本地文件不存在")
-            # 相对于 output_dir 的路径（含子目录），用于前后端一致地引用文件
-            rel_name = path.relative_to(recorder.output_dir).as_posix()
             if not asr.is_loaded():
                 spec = asr.MODELS[model]
                 log_push("INFO", f"加载识别模型（{spec['label']}，"
@@ -1063,42 +1030,32 @@ def create_app(output_dir: Path):
             label = (f"{asr.MODELS[model]['label'].split('（')[0]}，"
                      f"spk={'开' if spk else '关'}，lang={language}")
             log_push("INFO", f"转写中（{label}）...")
+
+            def _transcribe_and_store():
+                # 锁覆盖“识别 + 落盘”，防止 USB 后台任务与手动重转写交错覆盖。
+                with transcript_lock(path):
+                    result = asr.transcribe_file_sync(
+                        path, language=language, model=model, spk=spk,
+                        volume_gain=volume_gain)
+                    text = result.get("text", "") if isinstance(result, dict) else (result or "")
+                    segments = result.get("segments") if isinstance(result, dict) else None
+                    spk_mode = result.get("spk_mode") if isinstance(result, dict) else "off"
+                    return write_transcript(
+                        path, recorder.output_dir, text or "",
+                        segments=segments or [], model=model, spk=spk,
+                        spk_mode=spk_mode or ("campplus" if spk else "off"),
+                        language=language,
+                        meta={"origin": "manual", "volume_gain": volume_gain},
+                    )
+
             try:
-                result = await asr.transcribe_file(
-                    path, language=language, model=model, spk=spk,
-                    volume_gain=volume_gain)
-                text = result.get("text", "") if isinstance(result, dict) else (result or "")
-                segments = result.get("segments") if isinstance(result, dict) else None
-                spk_mode = result.get("spk_mode") if isinstance(result, dict) else "off"
+                return await asyncio.to_thread(_transcribe_and_store)
             except asr.AsrNotAvailable as exc:
                 raise RecorderError(str(exc)) from exc
-        txt_path = path.with_suffix(".txt")
-        txt_path.write_text((text or "") + "\n", encoding="utf-8")
-        # 结构化元数据：source/txt 都用相对路径便于跨目录迁移
-        meta_path = path.with_suffix(".transcript.json")
-        txt_rel = txt_path.relative_to(recorder.output_dir).as_posix()
-        try:
-            import json as _json
-            meta_path.write_text(_json.dumps({
-                "text": text or "",
-                "segments": segments or [],
-                "txt": txt_rel,
-                "source": rel_name,
-                "model": model, "spk": spk, "spk_mode": spk_mode,
-                "language": language,
-                "saved_at": int(__import__("time").time() * 1000),
-            }, ensure_ascii=False, indent=2), encoding="utf-8")
-        except Exception as exc:
-            logger.warning("写入转写元数据失败：%s", exc)
-        return {"text": text or "", "segments": segments or [],
-                "txt": txt_rel,
-                "source": rel_name,
-                "model": model, "spk": spk, "spk_mode": spk_mode,
-                "language": language}
 
     @app.post("/api/save_transcript")
     async def api_save_transcript(req: Request):
-        """保存用户编辑后的转写文本，覆盖 .txt 文件。同时更新 .transcript.json。"""
+        """保存用户编辑后的转写文本，并同步两套元数据。"""
         body = await read_json(req)
         name_raw = str(body.get("name") or "")
         text = str(body.get("text") or "")
@@ -1106,30 +1063,9 @@ def create_app(output_dir: Path):
         path = _resolve_safe_name(recorder.output_dir, name_raw)
         if not path.is_file():
             raise RecorderError("源文件不存在")
-        rel_name = path.relative_to(recorder.output_dir).as_posix()
-        txt_path = path.with_suffix(".txt")
-        txt_rel = txt_path.relative_to(recorder.output_dir).as_posix()
-        txt_path.write_text(text + ("\n" if not text.endswith("\n") else ""), encoding="utf-8")
-        meta_path = path.with_suffix(".transcript.json")
-        try:
-            import json as _json
-            if meta_path.is_file():
-                try:
-                    meta = _json.loads(meta_path.read_text(encoding="utf-8"))
-                except Exception:
-                    meta = {}
-            else:
-                meta = {}
-            meta["text"] = text or ""
-            meta["txt"] = txt_rel
-            meta["source"] = rel_name
-            if isinstance(segments, list) and segments:
-                meta["segments"] = segments
-            meta["edited_at"] = int(__import__("time").time() * 1000)
-            meta_path.write_text(_json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-        except Exception as exc:
-            logger.warning("更新转写元数据失败：%s", exc)
-        return {"ok": True, "txt": txt_rel, "length": len(text)}
+        saved = save_transcript_edit(
+            path, recorder.output_dir, text, segments=segments)
+        return {"ok": True, "txt": saved["txt"], "length": saved["length"]}
 
     @app.post("/api/transcript")
     async def api_get_transcript(req: Request):
@@ -1173,7 +1109,7 @@ def create_app(output_dir: Path):
 
     @app.post("/api/delete_local")
     async def api_delete_local(req: Request):
-        """删除本地文件（含对应的 .txt / .transcript.json / .summary.json / .md）。"""
+        """删除本地文件及其全部转写/摘要/导出附属文件。"""
         body = await read_json(req)
         name_raw = str(body.get("name") or "")
         path = _resolve_safe_name(recorder.output_dir, name_raw)
@@ -1543,6 +1479,11 @@ def create_app(output_dir: Path):
         await recorder.send_raw_frame(frame)
         return {"message": f"已直发 {len(frame)}B：{frame.hex(' ')}"}
 
+    @app.get("/api/selftest")
+    async def api_selftest():
+        """本地协议自检：直接验证应用实际使用的 Python 协议实现。"""
+        return P.protocol_self_test()
+
     # ================================================ LLM 配置 + AI 摘要 + 归档
 
     # -------- LLM 配置（前端设置面板用） --------
@@ -1742,19 +1683,6 @@ def create_app(output_dir: Path):
         log_push("OK", f"AI 摘要完成：{title_preview}…")
         return {"summary": result, "from_cache": False, "source": rel_name}
 
-    @app.post("/api/summary")
-    async def api_summary_get(req: Request):
-        """读取已缓存的摘要（不调用 LLM）。"""
-        body = await read_json(req)
-        name_raw = str(body.get("name") or "")
-        audio_path = _resolve_safe_name(recorder.output_dir, name_raw)
-        if not audio_path.is_file():
-            raise RecorderError("源文件不存在")
-        data = LLM.load_summary_cache(audio_path)
-        rel = audio_path.relative_to(recorder.output_dir).as_posix()
-        return {"summary": data, "source": rel,
-                "cached": data is not None}
-
     @app.post("/api/save_summary")
     async def api_save_summary(req: Request):
         """保存用户手动编辑过的摘要 / 思维导图大纲。
@@ -1816,8 +1744,14 @@ def create_app(output_dir: Path):
                 "has_mindmap_md": bool(isinstance(mindmap_md, str) and mindmap_md.strip())}
 
     # -------- Markdown 导出 --------
-    async def _do_export_markdown(name_raw: str) -> dict:
-        """把转写 + 摘要（如有）导出为 Markdown（内部实现）。"""
+    async def _do_export_markdown(name_raw: str, scope: str = "full") -> dict:
+        """由统一生成器导出 Markdown。
+
+        scope=full 写入同目录 .md；scope=summary 只返回仅摘要文档供浏览器下载。
+        """
+        scope = str(scope or "full").lower()
+        if scope not in ("full", "summary"):
+            raise RecorderError("scope 须为 full 或 summary")
         audio_path = _resolve_safe_name(recorder.output_dir, name_raw)
         if not audio_path.is_file():
             raise RecorderError("源文件不存在")
@@ -1843,6 +1777,13 @@ def create_app(output_dir: Path):
         if not transcript["text"] and txt_path.is_file():
             transcript["text"] = txt_path.read_text(encoding="utf-8")
         summary = LLM.load_summary_cache(audio_path)
+        if scope == "summary":
+            if not summary:
+                raise RecorderError("该文件暂无 AI 摘要，请先生成摘要")
+            return {"ok": True, "scope": "summary",
+                    "content": LLM.build_markdown(
+                        audio_path, transcript, summary, include_transcript=False),
+                    "filename": f"{audio_path.stem}_摘要.md"}
         try:
             md_path = LLM.export_markdown(audio_path, transcript, summary)
         except ModuleNotFoundError as exc:
@@ -1853,28 +1794,23 @@ def create_app(output_dir: Path):
         rel = md_path.relative_to(recorder.output_dir).as_posix()
         log_push("OK", f"已导出 Markdown：{rel}")
         return {"ok": True,
+                "scope": "full",
                 "md_url": f"/downloads/{rel}",
                 "md_name": rel,
                 "md_path": rel,          # 前端兼容字段
                 "output_path": rel,      # 前端兼容字段
                }
 
-    @app.post("/api/export_md")
-    async def api_export_md(req: Request):
-        body = await read_json(req)
-        name_raw = str(body.get("name") or "")
-        return await _do_export_markdown(name_raw)
-
     @app.post("/api/export_markdown")
     async def api_export_markdown(req: Request):
         body = await read_json(req)
         name_raw = str(body.get("name") or "")
-        return await _do_export_markdown(name_raw)
+        return await _do_export_markdown(name_raw, str(body.get("scope") or "full"))
 
     # -------- 归档（移动到日期子目录） --------
     @app.post("/api/archive")
     async def api_archive(req: Request):
-        """把一个文件（及其附属 txt/transcript/summary/md）移入指定日期子目录，
+        """把一个文件及其全部附属文件移入指定日期子目录，
         默认移入今天。body: {name, folder: '2026-08-15' 可选}"""
         body = await read_json(req)
         name_raw = str(body.get("name") or "")
@@ -1909,14 +1845,18 @@ def create_app(output_dir: Path):
         src.rename(dest_main)
         dest_rel = dest_main.relative_to(recorder.output_dir).as_posix()
         moved.append([src_rel, dest_rel])
-        # 2) 同目录附属文件：.txt / .transcript.json / .summary.json / .md
+        # 2) 同目录附属文件：.txt / .transcript.json / .meta.json / .summary.json / .mindmap.md / .md
         old_parent = src.parent
         old_stem = src.stem
         new_parent = dest_dir
-        for ext in [".txt", ".transcript.json", ".summary.json", ".md"]:
+        for ext in [".txt", ".transcript.json", ".meta.json",
+                    ".summary.json", ".mindmap.md", ".md"]:
             if ext == ".transcript.json":
                 old_p = old_parent / f"{old_stem}.transcript.json"
                 new_p = new_parent / f"{new_stem}.transcript.json"
+            elif ext == ".mindmap.md":
+                old_p = old_parent / f"{old_stem}.mindmap.md"
+                new_p = new_parent / f"{new_stem}.mindmap.md"
             else:
                 old_p = old_parent / f"{old_stem}{ext}"
                 new_p = new_parent / f"{new_stem}{ext}"
@@ -1984,7 +1924,9 @@ def create_app(output_dir: Path):
             timeout = float(body.get("timeout") or 5.0)
         except (TypeError, ValueError):
             timeout = 5.0
-        client = USB.LocalAsrClient(base, timeout=max(1.0, min(timeout, 60.0)))
+        token = str(body.get("asr_token") or "").strip() or usb_service.cfg.asr_token
+        client = USB.LocalAsrClient(
+            base, timeout=max(1.0, min(timeout, 60.0)), token=token)
         ok = client.health(timeout=max(1.0, min(timeout, 10.0)))
         log_push("OK" if ok else "ERR",
                  f"本地 ASR 探活 {'成功' if ok else '失败'}：{base}")

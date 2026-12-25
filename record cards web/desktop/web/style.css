@@ -1,4 +1,4 @@
-﻿/* ============ Apple-style Design System ============ */
+/* ============ Apple-style Design System ============ */
 
 :root {
   /* Light theme (default) */
@@ -991,17 +991,6 @@ body {
   line-height: 1.6;
   white-space: nowrap;
 }
-.card-notice {
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: rgba(255, 159, 10, 0.10);
-  border: 1px solid rgba(255, 159, 10, 0.35);
-  color: var(--fg-secondary);
-  font-size: 12.5px;
-  line-height: 1.65;
-}
-.card-notice b { color: var(--fg); font-weight: 600; }
 [data-theme="dark"] .control-badge { color: #ffb340; }
 
 .control-icon {

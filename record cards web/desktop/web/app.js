@@ -59,78 +59,6 @@
     }, ttl);
   }
 
-  // ============ Protocol helpers (for self-test) ============
-  function crc16Xmodem(data) {
-    let crc = 0;
-    for (const b of data) {
-      crc ^= b << 8;
-      for (let i = 0; i < 8; i++) {
-        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
-      }
-    }
-    return crc;
-  }
-
-  function strBytes(str, padTo) {
-    const arr = [];
-    for (let i = 0; i < str.length; i++) arr.push(str.charCodeAt(i) & 0xff);
-    while (padTo && arr.length < padTo) arr.push(0);
-    return arr;
-  }
-
-  function buildFrame(seq, data) {
-    const len = data.length;
-    const crcInput = new Uint8Array(2 + len);
-    crcInput[0] = len & 0xff;
-    crcInput[1] = (len >> 8) & 0xff;
-    crcInput.set(data, 2);
-    const crc = crc16Xmodem(crcInput);
-    const frame = new Uint8Array(6 + len);
-    frame[0] = 0x5a;
-    frame[1] = seq & 0xff;
-    frame[2] = crc & 0xff;
-    frame[3] = (crc >> 8) & 0xff;
-    frame[4] = len & 0xff;
-    frame[5] = (len >> 8) & 0xff;
-    frame.set(data, 6);
-    return frame;
-  }
-
-  function bytesToHex(arr) {
-    return Array.from(arr).map(b => b.toString(16).padStart(2, "0")).join(" ");
-  }
-
-  function parseFileList(body) {
-    const dv = new DataView(body.buffer);
-    const count = dv.getUint32(0, false);
-    const files = [];
-    let off = 4;
-    for (let i = 0; i < count && off + 28 <= body.length; i++) {
-      const time = dv.getUint32(off, false);
-      const size = dv.getUint32(off + 4, false);
-      let name = "";
-      for (let j = off + 8; j < off + 28; j++) {
-        if (body[j] === 0) break;
-        name += String.fromCharCode(body[j]);
-      }
-      files.push({ time, size, name });
-      off += 28;
-    }
-    return { count, files };
-  }
-
-  function inspectWav(buf) {
-    if (buf.length < 44) return { ok: false };
-    const dv = new DataView(buf.buffer);
-    const riff = String.fromCharCode(buf[0], buf[1], buf[2], buf[3]);
-    if (riff !== "RIFF") return { ok: false };
-    const declared = dv.getUint32(4, true) + 8;
-    const channels = dv.getUint16(22, true);
-    const sampleRate = dv.getUint32(24, true);
-    const bitsPerSample = dv.getUint16(34, true);
-    return { ok: true, declared, channels, sampleRate, bitsPerSample };
-  }
-
   // Page title mapping
   const pageMeta = {
     overview: { title: "概览", desc: "管理你的录音笔，查看状态，下载与转写文件" },
@@ -1638,9 +1566,6 @@
           </div>
         </div>
         <div class="local-card-actions card-action-menu">
-          <button class="btn-icon" title="归档到日期文件夹" data-act="archive" ${folder ? "disabled style=\"opacity:.35;cursor:not-allowed;\"" : ""}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
-          </button>
           <button class="btn-icon" title="重命名" data-act="rename">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </button>
@@ -1711,14 +1636,7 @@
         div.appendChild(actions);
       }
 
-      // 绑定：归档 / 重命名 / 打开文件夹 / 删除
-      const archIcon = head.querySelector('[data-act="archive"]');
-      if (archIcon && !archIcon.disabled) {
-        archIcon.onclick = (e) => {
-          e.stopPropagation();
-          doArchive(f.name);
-        };
-      }
+      // 绑定：重命名 / 打开文件夹 / 删除（归档仅保留卡片操作区的一个按钮）
       head.querySelector('[data-act="rename"]').onclick = (e) => {
         e.stopPropagation();
         startRename(div, f.name, displayName);
@@ -1969,76 +1887,15 @@
   $("exportLogBtn").onclick = exportLog;
 
   // ============ Protocol Self-Test ============
-  $("selfTestBtn").onclick = () => {
-    const lines = [];
-    const check = (label, ok, detail) =>
-      lines.push(`${ok ? "PASS" : "FAIL"}  ${label}${detail ? `  ${detail}` : ""}`);
-
-    // 1. CRC-16/XMODEM 标准向量
-    const crc = crc16Xmodem([0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39]);
-    check("CRC-16/XMODEM 标准向量 \"123456789\"", crc === 0x31c3, `actual=0x${crc.toString(16).padStart(4, "0")}`);
-
-    // 2. 帧构造验证（协议 7.3 节示例）
-    const data = new Uint8Array([2, 2, 0, 0, 0, 0, ...strBytes("note20260710-162938.wav", 24)]);
-    const frame = buildFrame(3, data);
-    const expected = "5a 03 9e 20 1e 00 02 02 00 00 00 00 6e 6f 74 65 32 30 32 36 30 37 31 30 2d 31 36 32 39 33 38 2e 77 61 76 00";
-    check("2-2 下载请求帧（协议 7.3 节）", bytesToHex(frame) === expected, bytesToHex(frame));
-
-    // 3. 帧头校验
-    check("帧头 0x5A", frame[0] === 0x5a);
-    check("SEQ 字段", frame[1] === 3);
-    check("LEN 字段 LE", frame[4] === 0x1e && frame[5] === 0x00, `len=${frame[4] | (frame[5] << 8)}`);
-
-    // 4. CRC 校验范围（LEN + DATA）
-    const crcInput = new Uint8Array([frame[4], frame[5], ...data]);
-    const recalc = crc16Xmodem(crcInput);
-    const frameCrc = frame[2] | (frame[3] << 8);
-    check("CRC 计算范围 = LEN + DATA", recalc === frameCrc, `calc=0x${recalc.toString(16).padStart(4, "0")} frame=0x${frameCrc.toString(16).padStart(4, "0")}`);
-
-    // 5. 文件列表大端解码
-    const listBody = new Uint8Array([
-      0, 0, 0, 1,        // count = 1 (BE)
-      0, 0, 0, 12,       // time = 12 (BE)
-      0, 0, 13, 128,     // size = 3456 (BE)
-      ...strBytes("note20260710-162938.", 20),
-    ]);
-    const parsed = parseFileList(listBody);
-    check("文件列表 BE 解析 count=1", parsed.count === 1);
-    check("文件列表 time=12", parsed.files[0]?.time === 12);
-    check("文件列表 size=3456", parsed.files[0]?.size === 3456);
-
-    // 6. WAV 头检查（严格符合 RIFF：size = 总长度 - 8）
-    const wavHeader = new Uint8Array([
-      0x52, 0x49, 0x46, 0x46, // RIFF
-      0x30, 0x00, 0x00, 0x00, // size = 48（declared = 48 + 8 = 56 = 实际长度）
-      0x57, 0x41, 0x56, 0x45, // WAVE
-      0x66, 0x6d, 0x74, 0x20, // fmt
-      0x10, 0x00, 0x00, 0x00, // fmt chunk size = 16
-      0x01, 0x00,             // audio format = 1 (PCM)
-      0x01, 0x00,             // channels = 1
-      0x80, 0x3e, 0x00, 0x00, // sample rate = 16000
-      0x00, 0x7d, 0x00, 0x00, // byte rate = 16000 * 2 = 32000
-      0x02, 0x00,             // block align = 2
-      0x10, 0x00,             // bits per sample = 16
-      0x64, 0x61, 0x74, 0x61, // data
-      0x0c, 0x00, 0x00, 0x00, // data size = 12
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 12 bytes of silence
-    ]);
-    const wav = inspectWav(wavHeader);
-    check("WAV 头 RIFF 识别", wav.ok);
-    check("WAV 采样率 16000Hz", wav.sampleRate === 16000);
-    check("WAV 16bit", wav.bitsPerSample === 16);
-    check("WAV 单声道", wav.channels === 1);
-    check("WAV 声明长度一致", wav.declared === wavHeader.length, `declared=${wav.declared} actual=${wavHeader.length}`);
-
-    const passed = lines.filter(l => l.startsWith("PASS")).length;
-    const total = lines.length;
-    lines.unshift(`协议自检结果：${passed}/${total} 通过`, "");
-    lines.push("", passed === total ? "全部通过" : `${total - passed} 项未通过，请检查协议实现`);
-
+  $("selfTestBtn").onclick = () => run($("selfTestBtn"), async () => {
+    const r = await api("/api/selftest");
+    const lines = (r.checks || []).map((item) =>
+      `${item.ok ? "PASS" : "FAIL"}  ${item.label}${item.detail ? "  " + item.detail : ""}`);
+    lines.unshift(`协议自检结果：${r.passed}/${r.total} 通过`, "");
+    lines.push("", r.ok ? "全部通过" : `${r.total - r.passed} 项未通过，请检查协议实现`);
     $("selfTestOutput").textContent = lines.join("\n");
-    log("INFO", `协议自检完成：${passed}/${total} 通过。`);
-  };
+    log("INFO", `协议自检完成：${r.passed}/${r.total} 通过（验证后端实际实现）。`);
+  });
 
   // ============================================================
   // ============ USB 自动导入 ============
@@ -2128,6 +1985,12 @@
     $("usbDeleteChk").checked = !!cfg.auto_delete;
     $("usbTranscribeChk").checked = !!cfg.auto_transcribe;
     $("usbAsrUrl").value = cfg.asr_base_url || "";
+    const hasToken = !!cfg.asr_token_configured;
+    $("usbAsrToken").value = "";
+    $("usbAsrToken").placeholder = hasToken ? "已保存，留空保持不变" : "服务无需令牌可留空";
+    $("usbAsrTokenLabel").textContent = hasToken ? "ASR Token（已配置）" : "ASR Token（可选）";
+    $("usbClearTokenWrap").classList.toggle("hidden", !hasToken);
+    $("usbClearAsrTokenChk").checked = false;
     $("usbPollInterval").value = cfg.poll_interval;
   }
 
@@ -2217,8 +2080,11 @@
       auto_delete: $("usbDeleteChk").checked,
       auto_transcribe: $("usbTranscribeChk").checked,
       asr_base_url: $("usbAsrUrl").value.trim(),
-      poll_interval: Number($("usbPollInterval").value || 3),
+      poll_interval: Number($("usbPollInterval").value || 30),
     };
+    const asrToken = $("usbAsrToken").value.trim();
+    if (asrToken) body.asr_token = asrToken;
+    if ($("usbClearAsrTokenChk").checked) body.clear_asr_token = true;
     // 发布级防护：首次打开“自动删卡”必须二次确认
     const wasDelete = !!(USB.config && USB.config.auto_delete);
     if (body.auto_delete && !wasDelete) {
@@ -2253,8 +2119,10 @@
     if (!$("usbCard")) return;
     $("usbSaveBtn").onclick = () => saveUsbConfig($("usbSaveBtn"));
     $("usbTestAsrBtn").onclick = () => run($("usbTestAsrBtn"), async () => {
-      const r = await api("/api/usb/test_asr",
-        { asr_base_url: $("usbAsrUrl").value.trim() });
+      const payload = { asr_base_url: $("usbAsrUrl").value.trim() };
+      const asrToken = $("usbAsrToken").value.trim();
+      if (asrToken) payload.asr_token = asrToken;
+      const r = await api("/api/usb/test_asr", payload);
       if (r.ok) { log("OK", `ASR 探活成功：${r.base_url}`); toast("ASR 服务可用", "success"); }
       else { log("ERR", `ASR 探活失败：${r.base_url}`); toast("ASR 服务不可用", "error"); }
     });
@@ -2966,58 +2834,7 @@
     _saveBlob(blob, filename);
   }
 
-  // ---- 把 summary 对象序列化成各种格式 ----
-  function _summaryToStructuredMarkdown(s) {
-    if (!s) return "";
-    const L = [];
-    L.push(`# ${s.title || "AI 摘要"}`);
-    L.push("");
-    if (s.summary) {
-      L.push("## 📝 内容摘要");
-      L.push("");
-      L.push(String(s.summary));
-      L.push("");
-    }
-    function listMd(h, arr, prefix) {
-      if (!Array.isArray(arr) || !arr.length) return;
-      L.push(h);
-      L.push("");
-      arr.forEach((k, i) => {
-        const line = typeof k === "string" ? k : (k.point || k.item || k.task || JSON.stringify(k));
-        L.push(`${prefix} ${i+1}. ${line}`);
-      });
-      L.push("");
-    }
-    listMd("## 💡 关键观点",  s.key_points, "-");
-    listMd("## ✅ 会议决定",  s.decisions,  "-");
-    if (Array.isArray(s.todos) && s.todos.length) {
-      L.push("## 📋 待办事项");
-      L.push("");
-      s.todos.forEach((t, i) => {
-        if (typeof t === "string") { L.push(`- [ ] ${i+1}. ${t}`); return; }
-        const content = t.content || t.item || t.task || JSON.stringify(t);
-        const who = t.owner || t.assignee || t.who || "";
-        const due = t.due || t.deadline || "";
-        const st  = t.status || "";
-        const suffix = [];
-        if (who) suffix.push(`👤${who}`);
-        if (due) suffix.push(`📅${due}`);
-        if (st)  suffix.push(`[${st}]`);
-        L.push(`- [ ] ${i+1}. ${content}${suffix.length ? "  (" + suffix.join(" ") + ")" : ""}`);
-      });
-      L.push("");
-    }
-    listMd("## ⚠️ 风险注意",  s.risks,     "-");
-    listMd("## ❓ 遗留问题",  s.questions, "-");
-    listMd("## ➡️ 下一步",    s.next,      "-");
-    if (Array.isArray(s.tags) && s.tags.length) {
-      L.push("## 🏷 标签");
-      L.push("");
-      L.push(s.tags.map(t => `#${String(t)}`).join(" "));
-      L.push("");
-    }
-    return L.join("\n");
-  }
+  // ---- 纯文本序列化：用于“复制”和纯文本大纲下载 ----
   function _summaryToOutlineText(s) {
     if (!s) return "";
     const L = [];
@@ -3041,15 +2858,23 @@
     return L.join("\n");
   }
 
-  // ---- 摘要对话框的"下载"按钮 ----
-  function _doSummaryDownload(kind) {
+  // ---- 摘要对话框的"下载"按钮：Markdown 由后端统一生成 ----
+  async function _doSummaryDownload(kind) {
     if (!_summaryCtx.lastData) { toast("暂无可下载的摘要", "warn"); return; }
     const base = (_summaryCtx.name || "summary").replace(/\.[^.]+$/, "");
     const stamp = new Date().toISOString().slice(0,10);
-    if (kind === "md-structured") {
-      const md = _summaryToStructuredMarkdown(_summaryCtx.lastData);
-      _downloadText(md, `${base}_摘要_${stamp}.md`, "text/markdown;charset=utf-8");
-      toast("已下载 Markdown（结构化）", "success", 1800);
+    if (kind === "md-summary") {
+      try {
+        const r = await api("/api/export_markdown", {
+          name: _summaryCtx.name, scope: "summary",
+        });
+        _downloadText(r.content, r.filename, "text/markdown;charset=utf-8");
+        toast("已下载 Markdown（仅摘要）", "success", 1800);
+      } catch (err) {
+        toast("下载失败：" + (err.message || err), "error", 4000);
+      }
+    } else if (kind === "md-full") {
+      await doExportMarkdown(_summaryCtx.name);
     } else if (kind === "json") {
       const json = JSON.stringify(_summaryCtx.lastData, null, 2);
       _downloadText(json, `${base}_摘要_${stamp}.json`, "application/json;charset=utf-8");
@@ -3407,36 +3232,8 @@
     if (cp) cp.onclick = async () => {
       if (!_summaryCtx.lastData) { toast("暂无可复制的摘要", "warn"); return; }
       const s = _summaryCtx.lastData;
-      // 结构化文本
-      const lines = [];
-      if (s.title)   lines.push(`【主题】${s.title}`);
-      if (s.summary) lines.push("【摘要】", s.summary, "");
-      if (Array.isArray(s.key_points) && s.key_points.length) {
-        lines.push("【关键观点】");
-        s.key_points.forEach((k, i) => lines.push(`${i+1}. ${typeof k === "string" ? k : (k.point || JSON.stringify(k))}`));
-        lines.push("");
-      }
-      if (Array.isArray(s.decisions) && s.decisions.length) {
-        lines.push("【会议决定】");
-        s.decisions.forEach((d, i) => lines.push(`${i+1}. ${typeof d === "string" ? d : (d.item || JSON.stringify(d))}`));
-        lines.push("");
-      }
-      if (Array.isArray(s.todos) && s.todos.length) {
-        lines.push("【待办】");
-        s.todos.forEach((t, i) => {
-          if (typeof t === "string") lines.push(`- [ ] ${i+1}. ${t}`);
-          else {
-            const content = t.content || t.item || t.task || JSON.stringify(t);
-            const who = t.owner || t.assignee || t.who || "";
-            const due = t.due || t.deadline || "";
-            lines.push(`- [ ] ${i+1}. ${content}${who ? "  👤"+who : ""}${due ? "  📅"+due : ""}`);
-          }
-        });
-        lines.push("");
-      }
-      if (!lines.length) lines.push(JSON.stringify(s, null, 2));
       try {
-        await copyText(lines.join("\n"));
+        await copyText(_summaryToOutlineText(s) || JSON.stringify(s, null, 2));
         toast("已复制摘要", "success", 1500);
       } catch (e) {
         toast("复制失败：" + (e.message || e), "error");
@@ -3591,4 +3388,3 @@
   });
 
 })();
-

@@ -28,6 +28,7 @@ record/
 │   ├── ble.py               # BLE 传输层（bleak 封装，MTU 分片/整帧单写）
 │   ├── device.py            # 设备高层逻辑（请求应答匹配、下载/实时/录音会话）
 │   ├── asr.py               # 本地离线语音转文字（可选功能）
+│   ├── transcripts.py        # 转写产物的统一落盘、元数据同步与按文件互斥
 │   ├── usb_import.py        # USB 录音卡自动导入流水线（纯标准库，Windows 可移动盘）
 │   ├── web.py               # Web 后端（FastAPI + WebSocket，可选功能）
 │   └── cli.py               # 命令行 REPL
@@ -93,6 +94,7 @@ record> transcribe 0      # 语音转文字（未下载会先自动下载）
 - **测试用监视目录**：配置项 `usb.watch_dir` 可把一个普通目录当作"录音卡根目录"（空 = 用真实可移动盘），
   便于无卡环境端到端演练；`GET/POST /api/usb/config` 即可读写；
 - 运行中可在 Web 概览页「USB 自动导入」卡片查看状态、盘符、队列、历史，并配置开关与 ASR 地址；
+- ASR 服务若启用了访问令牌，可在同一张卡片填写 `ASR Token`（密码框）；配置接口不会回显明文，留空保存会保留已存令牌，也可勾选“清除已保存令牌”；
 - **安全模式（`dry_run`，UI 有开关）**：只导入/转写、永不删卡；首次使用建议先开安全模式验证。
   打开“校验后自动删卡”会弹二次确认；
 - 配置存 `downloads/.usb_config.json`，历史存 `downloads/.usb_history.json`（含去重 SHA-256 索引）；
@@ -152,14 +154,16 @@ record> transcribe 0      # 语音转文字（未下载会先自动下载）
 ```bash
 python -m unittest discover tests -v
 ```
-80 项测试，无需真机、无需蓝牙（另有 4 项为环境/既有行为相关的预存失败，见 `docs/usb-import-test.md` §13）：
+128 项测试，无需真机；安装完整依赖后全部通过（Web 测试在缺少 fastapi/httpx 时自动跳过）：
 - `test_protocol.py` — 帧构造/解析、CRC 校验向量、协议 7.3 节真机 36B 帧逐字节复现、
   文件列表大端解码、WAV 检查、时间戳启发式
 - `test_device.py` — FakeTransport 模拟设备端到端：请求应答匹配、多帧列表组装、
   下载会话与候选名回退、续传不换名、分段下载、删除兼容
 - `test_asr.py` — 转文字模块的依赖缺失兜底
 - `test_web.py` — Web 层 REST 接口（状态/参数校验/目录穿越防护/静态文件）
-  与模拟设备调用链
+  与模拟设备调用链、统一转写落盘、Markdown 导出范围、协议自检
+- `test_transcripts.py` — 转写 `.txt/.transcript.json/.meta.json` 一致性、编辑同步、
+  失败元数据、按文件互斥锁与 Markdown 生成器
 - `test_usb_import.py` — USB 自动导入：磁盘识别/分组/去重/复制校验/中断续传/删除前二次校验/
   ASR 降级/失败退避/安全模式/配置损坏安全默认值/插拔状态迁移/Web API（38 项）
 ## 常见问题
@@ -180,7 +184,7 @@ python -m unittest discover tests -v
   安装与 torch 同号的 torchaudio（如 `pip install torchaudio==2.9.1`）
 - **REPL 中输入 Windows 路径**：反斜杠、正斜杠均可；含空格的路径用引号包住
 - **USB 录音卡没被自动识别**：确认磁盘在“此电脑”中显示为**可移动磁盘**且盘内有 `record/`
-  目录；插拔后最多等一个轮询间隔（默认 3s）；可在「USB 自动导入」卡片点“立即扫描”手动触发。
+  目录；插拔后最多等一个轮询间隔（默认 30s，可在卡片中调整）；也可在「USB 自动导入」卡片点“立即扫描”手动触发。
   若历史访问被拒（`E:\record` 无权限），请检查盘是否被其他程序占用。
 - **担心自动删卡误删**：先开启「安全模式（只导入不删卡）」；任何情况下都可用
   `downloads/.usb_config.json` 把 `auto_delete` 设为 `false`。配置损坏时应用会自动进入

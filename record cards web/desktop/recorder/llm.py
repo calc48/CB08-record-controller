@@ -318,13 +318,42 @@ def save_summary_cache(audio_path: Path, data: Dict[str, Any]) -> None:
 # ============================================================= 导出 Markdown
 
 
-def export_markdown(audio_path: Path,
-                    transcript: Dict[str, Any],
-                    summary: Optional[Dict[str, Any]] = None) -> Path:
-    """把转写 + 摘要导出为 Markdown，保存在同目录下 .md 文件。
+def _md_item_text(item: Any) -> str:
+    """兼容历史摘要字段名，把列表项归一成一行文本。"""
+    if isinstance(item, str):
+        return item.strip()
+    if isinstance(item, dict):
+        for key in ("content", "item", "point", "task"):
+            value = item.get(key)
+            if value:
+                return str(value).strip()
+        return json.dumps(item, ensure_ascii=False)
+    return str(item).strip()
 
-    返回 Markdown 文件路径。
+
+def _append_md_list(lines: list, heading: str, items: Any) -> None:
+    if not isinstance(items, list) or not items:
+        return
+    values = [_md_item_text(item) for item in items]
+    values = [value for value in values if value]
+    if not values:
+        return
+    lines.append(heading)
+    lines.append("")
+    lines.extend(f"- {value.replace(chr(10), ' / ')}" for value in values)
+    lines.append("")
+
+
+def build_markdown(audio_path: Path,
+                   transcript: Optional[Dict[str, Any]] = None,
+                   summary: Optional[Dict[str, Any]] = None, *,
+                   include_transcript: bool = True) -> str:
+    """生成文档 Markdown；``include_transcript`` 决定是否附带转写全文。
+
+    这是 Web UI 所有文档 Markdown 导出的唯一序列化入口。思维导图的可编辑
+    大纲（mindmap）是渲染数据，不属于这里生成的会议文档。
     """
+    transcript = transcript or {}
     lines: list[str] = []
     title = (summary and summary.get("title")) or audio_path.stem
     lines.append(f"# {title}")
@@ -354,62 +383,76 @@ def export_markdown(audio_path: Path,
         lines.append("")
         lines.append(summary.get("summary", ""))
         lines.append("")
-        if summary.get("key_points"):
-            lines.append("**🔑 关键观点**：")
-            lines.append("")
-            for kp in summary["key_points"]:
-                lines.append(f"- {kp}")
-            lines.append("")
-        if summary.get("decisions"):
-            lines.append("**✅ 会议决定**：")
-            lines.append("")
-            for dc in summary["decisions"]:
-                lines.append(f"- {dc}")
-            lines.append("")
+        _append_md_list(lines, "### 🔑 关键观点", summary.get("key_points"))
+        _append_md_list(lines, "### ✅ 会议决定", summary.get("decisions"))
         if summary.get("todos"):
-            lines.append("**📋 待办事项**：")
+            lines.append("### 📋 待办事项")
             lines.append("")
-            lines.append("| # | 事项 | 负责人 | 截止 |")
-            lines.append("|---|------|--------|------|")
+            lines.append("| # | 事项 | 负责人 | 截止 | 状态 |")
+            lines.append("|---|------|--------|------|------|")
             for i, t in enumerate(summary["todos"], 1):
-                task = t.get("task", "") if isinstance(t, dict) else str(t)
-                owner = t.get("owner", "") if isinstance(t, dict) else ""
-                due = t.get("due", "") if isinstance(t, dict) else ""
-                lines.append(f"| {i} | {task} | {owner} | {due} |")
+                if isinstance(t, dict):
+                    task = t.get("task") or t.get("content") or t.get("item") or ""
+                    owner = t.get("owner") or t.get("assignee") or t.get("who") or ""
+                    due = t.get("due") or t.get("deadline") or ""
+                    status = t.get("status") or ""
+                else:
+                    task, owner, due, status = str(t), "", "", ""
+                cells = [str(v).replace("|", "\\|").replace("\n", " / ")
+                         for v in (task, owner, due, status)]
+                lines.append(f"| {i} | {' | '.join(cells)} |")
             lines.append("")
-        lines.append("---")
-        lines.append("")
-
-    lines.append("## 📝 转写全文")
-    lines.append("")
-    segs = transcript.get("segments") or []
-    if segs:
-        # 带分段/时间戳/说话人
-        for seg in segs:
-            ts = seg.get("timestamp")
-            spk = seg.get("speaker")
-            text = seg.get("text") or ""
-            parts = []
-            if isinstance(ts, (list, tuple)) and len(ts) >= 2:
-                def _fmt(sec: float) -> str:
-                    sec = int(max(0, sec))
-                    m, s = divmod(sec, 60)
-                    h, m = divmod(m, 60)
-                    return f"{h:02d}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
-                parts.append(f"`[{_fmt(ts[0])}-{_fmt(ts[1])}]`")
-            if spk:
-                parts.append(f"**{spk}**")
-            prefix = " ".join(parts)
-            if prefix:
-                lines.append(f"{prefix}：{text}")
-            else:
-                lines.append(f"- {text}")
+        _append_md_list(lines, "### ⚠️ 风险注意", summary.get("risks"))
+        _append_md_list(lines, "### ❓ 遗留问题", summary.get("questions"))
+        _append_md_list(lines, "### ➡️ 下一步", summary.get("next"))
+        tags = summary.get("tags")
+        if isinstance(tags, list) and tags:
+            lines.append("### 🏷 标签")
             lines.append("")
-    else:
-        lines.append(transcript.get("text") or "")
-        lines.append("")
+            lines.append(" ".join(f"#{str(tag).strip()}" for tag in tags if str(tag).strip()))
+            lines.append("")
 
-    md = "\n".join(lines)
+    if include_transcript:
+        if summary:
+            lines.append("---")
+            lines.append("")
+        lines.append("## 📝 转写全文")
+        lines.append("")
+        segs = transcript.get("segments") or []
+        if segs:
+            # 带分段/时间戳/说话人
+            for seg in segs:
+                ts = seg.get("timestamp")
+                spk = seg.get("speaker")
+                text = seg.get("text") or ""
+                parts = []
+                if isinstance(ts, (list, tuple)) and len(ts) >= 2:
+                    def _fmt(sec: float) -> str:
+                        sec = int(max(0, sec))
+                        m, s = divmod(sec, 60)
+                        h, m = divmod(m, 60)
+                        return f"{h:02d}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
+                    parts.append(f"`[{_fmt(ts[0])}-{_fmt(ts[1])}]`")
+                if spk:
+                    parts.append(f"**{spk}**")
+                prefix = " ".join(parts)
+                if prefix:
+                    lines.append(f"{prefix}：{text}")
+                else:
+                    lines.append(f"- {text}")
+                lines.append("")
+        else:
+            lines.append(transcript.get("text") or "")
+            lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def export_markdown(audio_path: Path,
+                    transcript: Dict[str, Any],
+                    summary: Optional[Dict[str, Any]] = None) -> Path:
+    """把转写 + 摘要导出为 Markdown，保存在同目录下 .md 文件。"""
+    md = build_markdown(audio_path, transcript, summary, include_transcript=True)
     md_path = audio_path.with_suffix(".md")
     md_path.write_text(md, encoding="utf-8")
     logger.info("已导出 Markdown：%s", md_path.name)

@@ -468,3 +468,53 @@ def wrap_raw_opus_file(src_path, dst_path, sample_rate: int = 16000) -> tuple:
             w.write_packet(p)
         w.close()
     return len(packets), len(packets) * 0.02
+
+
+def protocol_self_test() -> dict:
+    """对当前实际使用的协议实现做无设备自检，供 Web“协议自检”接口调用。"""
+    checks = []
+
+    def add(label: str, ok: bool, detail: str = "") -> None:
+        checks.append({"label": label, "ok": bool(ok), "detail": detail})
+
+    crc = crc16_xmodem(b"123456789")
+    add('CRC-16/XMODEM 标准向量 "123456789"', crc == 0x31C3,
+        f"actual=0x{crc:04x}")
+
+    frame = build_import_request(3, "note20260710-162938.wav", 0)
+    expected = bytes.fromhex(
+        "5a 03 9e 20 1e 00 02 02 00 00 00 00 6e 6f 74 65 32 30 32 36 "
+        "30 37 31 30 2d 31 36 32 39 33 38 2e 77 61 76 00")
+    add("2-2 下载请求帧（协议 7.3 节）", frame == expected, frame.hex(" "))
+    add("帧头 0x5A", frame[0] == MAGIC)
+    add("SEQ 字段", frame[1] == 3)
+    length = int.from_bytes(frame[4:6], "little")
+    add("LEN 字段 LE", length == 30, f"len={length}")
+    recalc = crc16_xmodem(frame[4:6] + frame[6:])
+    frame_crc = int.from_bytes(frame[2:4], "little")
+    add("CRC 计算范围 = LEN + DATA", recalc == frame_crc,
+        f"calc=0x{recalc:04x} frame=0x{frame_crc:04x}")
+
+    list_body = (struct.pack(">I", 1)
+                 + struct.pack(">II", 12, 3456)
+                 + b"note20260710-162938.")
+    entries = decode_file_list(list_body)
+    add("文件列表 BE 解析 count=1", len(entries) == 1)
+    entry = entries[0] if entries else None
+    add("文件列表 duration=12", bool(entry and entry.duration == 12))
+    add("文件列表 size=3456", bool(entry and entry.size == 3456))
+
+    wav = (b"RIFF" + struct.pack("<I", 48) + b"WAVEfmt "
+           + struct.pack("<IHHIIHH", 16, 1, 1, 16000, 32000, 2, 16)
+           + b"data" + struct.pack("<I", 12) + b"\x00" * 12)
+    wav_info = inspect_wav(wav)
+    add("WAV 头 RIFF 识别", wav_info.ok)
+    add("WAV 采样率 16000Hz", wav_info.sample_rate == 16000)
+    add("WAV 16bit", wav_info.bits_per_sample == 16)
+    add("WAV 单声道", wav_info.channels == 1)
+    add("WAV 声明长度一致", wav_info.declared == len(wav),
+        f"declared={wav_info.declared} actual={len(wav)}")
+
+    passed = sum(1 for item in checks if item["ok"])
+    return {"passed": passed, "total": len(checks),
+            "ok": passed == len(checks), "checks": checks}
